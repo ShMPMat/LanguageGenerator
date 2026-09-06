@@ -128,13 +128,16 @@ class SyntaxLogicGenerator(
             for ((case, syntaxRelation) in AdjunctType.entries.map { it.caseValue to it.relation }) {
                 syntaxRelationSolver[syntaxRelation to speechPartParadigm.speechPart] = findCaseWrapped(caseValues, case)
                     ?: (governedCase + findAdpositionForCase(adpositionValues, case))
-
-                // Equate Ben with Dat
-                if (syntaxRelation == SyntaxRelation.Benefactor) 0.5.chanceOf {
-                    syntaxRelationSolver[SyntaxRelation.Benefactor to speechPartParadigm.speechPart] = findCaseWrapped(caseValues, CaseValue.Dative)
-                        ?: (governedCase + findAdpositionForCase(adpositionValues, CaseValue.Dative))
-                }
             }
+
+            // Override some relations to another case
+            for ((value, probability) in additionalCasePossibilities)
+                probability.chanceOf {
+                    val (syntaxRelation, caseValue) = value
+
+                    syntaxRelationSolver[syntaxRelation to speechPartParadigm.speechPart] = findCaseWrapped(caseValues, caseValue)
+                        ?: (governedCase + findAdpositionForCase(adpositionValues, caseValue))
+                }
 
             syntaxRelationSolver[SyntaxRelation.Possessor to speechPartParadigm.speechPart] = findCaseWrapped(caseValues, CaseValue.Genitive)
                 ?: (governedCase + findAdpositionForCase(adpositionValues, CaseValue.Genitive))
@@ -142,6 +145,14 @@ class SyntaxLogicGenerator(
 
         return syntaxRelationSolver
     }
+
+    private val additionalCasePossibilities = listOf(
+        (SyntaxRelation.Benefactor to CaseValue.Dative).withProb(.5),
+        (SyntaxRelation.Destination to CaseValue.Accusative).withProb(.25),
+        (SyntaxRelation.Destination to CaseValue.Nominative).withProb(.25),
+        (SyntaxRelation.Instrument to CaseValue.Locative).withProb(.05),
+        (SyntaxRelation.Instrument to CaseValue.Dative).withProb(.05),
+    )
 
     private fun generateAdpositionGovernanceCase(caseCategory: SourcedCategory?): List<CategoryValue> {
         // Adposition governs no case when it isn't compulsory
@@ -181,7 +192,7 @@ class SyntaxLogicGenerator(
         addAuxVerbConstruction(TimeContext.Regular) { speechPart ->
             tenseVerbFormLayer.none { it.first == speechPart.toMatcher() + TimeContext.Regular.toMatcher() }
         }
-        0.1.chanceOf {
+        .1.chanceOf {
             addAuxVerbConstruction(TimeContext.Present) {
                 .9.testProbability()
             }
