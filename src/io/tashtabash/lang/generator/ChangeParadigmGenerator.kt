@@ -132,7 +132,7 @@ class ChangeParadigmGenerator(
         restrictionsParadigm.restrictionsMapper[Verb.toIntransitive()] = verbRestrictions
 
         // Special verb classes based on intransitive verbs
-        for ((speechPart, _, prob) in additionalVerbTypes)
+        for ((speechPart, _, _, prob) in additionalVerbTypes)
             prob.chanceOf {
                 changesMap[speechPart] = intransVerbParadigm.copyForNewSpeechPart(speechPart)
                 restrictionsParadigm.restrictionsMapper[speechPart] = verbRestrictions

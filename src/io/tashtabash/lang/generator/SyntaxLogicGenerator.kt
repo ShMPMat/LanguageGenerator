@@ -331,22 +331,18 @@ class SyntaxLogicGenerator(
 
     private fun generateVerbArgumentSolver(): Map<Pair<TypedSpeechPart, ObjectType>, SyntaxRelation> {
         val solver = mutableMapOf<Pair<TypedSpeechPart, ObjectType>, SyntaxRelation>()
-        val possibleObliqueExperiencer = listOf(
-            SyntaxRelation.Addressee.withProb(1.0),
-            SyntaxRelation.Location.withProb(.1)
-        )
 
-        for (verbType in changeParadigm.getSpeechParts(Verb))
-            when (verbType.subtype) {
-                in additionalVerbTypes.map { it.speechPart.subtype } -> {
-                    solver[verbType to MainObjectType.Experiencer] = possibleObliqueExperiencer.randomUnwrappedElement()
-                    solver[verbType to MainObjectType.Stimulus] = SyntaxRelation.Argument
+        for (verbType in changeParadigm.getSpeechParts(Verb)) {
+            additionalVerbTypes.firstOrNull { it.speechPart.subtype == verbType.subtype }
+                ?.let { additionalVerbType ->
+                    for (mainObjectType in additionalVerbType.syntaxRelations)
+                        solver[verbType to mainObjectType] = mainRolePossibilities.getValue(mainObjectType)
+                            .randomUnwrappedElement()
                 }
-                auxSubtype -> {
-                    solver[verbType to MainObjectType.Experiencer] = possibleObliqueExperiencer.randomUnwrappedElement()
-                    solver[verbType to MainObjectType.Stimulus] = SyntaxRelation.Argument
-                }
-            }
+            if (verbType.subtype == auxSubtype)// Aux can still be used standalone (like "go")
+                for ((type, options) in mainRolePossibilities.entries.sortedBy { it.key })
+                    solver[verbType to type] = options.randomUnwrappedElement()
+        }
 
         return solver
     }
