@@ -11,7 +11,8 @@ data class AdditionalVerbType(
     val speechPart: TypedSpeechPart,
     val tag: SemanticsTag, // The tag with which verbs which **may** be this type are marked
     val syntaxRelations: List<MainObjectType>,
-    val probability: Double
+    val probability: Double,
+    val defaultTag: String = "trans", // The type which will be set if the verbs of this type do not exist in a lang
 )
 
 // Flow:
@@ -22,7 +23,7 @@ val additionalVerbTypes = listOf(// For now all of them are "intransitive"
     AdditionalVerbType(TypedSpeechPart(Verb, "Perception"), SemanticsTag("perception"), listOf(Experiencer, Stimulus), .05),
     AdditionalVerbType(TypedSpeechPart(Verb, "Mental Activity"), SemanticsTag("mentalActivity"), listOf(Experiencer, Stimulus), .05),
     AdditionalVerbType(TypedSpeechPart(Verb, "Feeling"), SemanticsTag("feeling"), listOf(Experiencer, Stimulus), .05),
-    AdditionalVerbType(TypedSpeechPart(Verb, "Movement"), SemanticsTag("movement"), listOf(), .0), // Always Trans
+    AdditionalVerbType(TypedSpeechPart(Verb, "Movement"), SemanticsTag("movement"), listOf(), .0, "intrans"),
 )
 
 

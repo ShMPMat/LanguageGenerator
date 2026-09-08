@@ -142,15 +142,15 @@ class LexisGenerator(
     private fun injectTagsFromChangeParadigm(changeParadigm: ChangeParadigm) {
         resolveVerbTypeTags()
 
-        for ((speechPart, tag) in additionalVerbTypes) {
+        for (verbType in additionalVerbTypes) {
             val existingVerbs = wordBase.allWords
                 .filter { w ->
-                    w.tagClusters.any { c -> c.type == "verbType" && c.hasTag(tag.name) }
+                    w.tagClusters.any { c -> c.type == "verbType" && c.hasTag(verbType.tag.name) }
                 }
             val isVerbTypePresent = changeParadigm.wordChangeParadigm
                 .speechPartChangeParadigms
-                .containsKey(speechPart)
-            val tagName = if (isVerbTypePresent) "intrans" else "trans" // Assume the paradigm is intransitive
+                .containsKey(verbType.speechPart)
+            val tagName = if (isVerbTypePresent) "intrans" else verbType.defaultTag // Assume the paradigm is intransitive
             for (template in existingVerbs)
                 tagTemplate(template, tagName, "transitivity")
         }
