@@ -14,6 +14,7 @@ import io.tashtabash.lang.language.syntax.context.ContextValue.*
 import io.tashtabash.lang.language.syntax.context.ContextValue.Amount.AmountValue
 import io.tashtabash.lang.language.syntax.context.ContextValue.TimeContext.LongGonePast
 import io.tashtabash.lang.language.syntax.context.Priority.Implicit
+import io.tashtabash.lang.language.syntax.matcher.AllMatcher
 import io.tashtabash.lang.language.util.*
 import io.tashtabash.random.singleton.RandomSingleton
 import org.junit.jupiter.api.Assertions.*
@@ -43,7 +44,7 @@ internal class PossessorDescriptionTest {
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
                 verbCasesSolver = mapOf(Verb.toIntransitive() to Argument to listOf()),
-                syntaxRelationSolver = mapOf(Possessor to PersonalPronoun.toDefault() to listOf())
+                syntaxRelationSolver = listOf(AllMatcher(Possessor) to listOf())
             )
         )
         // Set up descriptions
@@ -106,7 +107,7 @@ internal class PossessorDescriptionTest {
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
                 verbCasesSolver = mapOf(Verb.toIntransitive() to Argument to listOf()),
-                syntaxRelationSolver = mapOf(Possessor to PersonalPronoun.toDefault() to listOf(CaseValue.Genitive))
+                syntaxRelationSolver = listOf(AllMatcher(Possessor) to listOf(CaseValue.Genitive))
             )
         )
         // Set up descriptions

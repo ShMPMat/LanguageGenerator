@@ -20,6 +20,7 @@ import io.tashtabash.lang.language.syntax.context.ContextValue.TimeContext.Past
 import io.tashtabash.lang.language.syntax.context.ContextValue.TypeContext.GeneralQuestion
 import io.tashtabash.lang.language.syntax.context.Priority.Explicit
 import io.tashtabash.lang.language.syntax.context.Priority.Implicit
+import io.tashtabash.lang.language.syntax.matcher.AllMatcher
 import io.tashtabash.lang.language.syntax.rule
 import io.tashtabash.lang.language.util.*
 import io.tashtabash.random.singleton.RandomSingleton
@@ -154,7 +155,7 @@ internal class PredicatePossessionDescriptionTest {
                 verbCasesSolver = mapOf(
                     Verb.toIntransitive() to SyntaxRelation.Argument to listOf(CaseValue.Absolutive),
                 ),
-                syntaxRelationSolver = mapOf(SyntaxRelation.Location to Noun.toDefault() to listOf(CaseValue.Locative))
+                syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Location) to listOf(CaseValue.Locative))
             ),
             predicatePossessionConstruction = LocativeOblique
         )
@@ -244,7 +245,7 @@ internal class PredicatePossessionDescriptionTest {
                 verbCasesSolver = mapOf(
                     Verb.toIntransitive() to SyntaxRelation.Argument to listOf(CaseValue.Absolutive),
                 ),
-                syntaxRelationSolver = mapOf(SyntaxRelation.Addressee to Noun.toDefault() to listOf(CaseValue.Dative))
+                syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Addressee) to listOf(CaseValue.Dative))
             ),
             predicatePossessionConstruction = DativeOblique
         )
@@ -334,7 +335,7 @@ internal class PredicatePossessionDescriptionTest {
                 verbCasesSolver = mapOf(
                     Verb.toIntransitive() to SyntaxRelation.Argument to listOf(CaseValue.Absolutive),
                 ),
-                syntaxRelationSolver = mapOf(SyntaxRelation.Possessor to Noun.toDefault() to listOf(CaseValue.Genitive))
+                syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Possessor) to listOf(CaseValue.Genitive))
             ),
             predicatePossessionConstruction = GenitiveOblique
         )
@@ -424,7 +425,7 @@ internal class PredicatePossessionDescriptionTest {
                 verbCasesSolver = mapOf(
                     Verb.toIntransitive() to SyntaxRelation.Argument to listOf(CaseValue.Absolutive),
                 ),
-                syntaxRelationSolver = mapOf(SyntaxRelation.Topic to Noun.toDefault() to listOf(CaseValue.Topic))
+                syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Topic) to listOf(CaseValue.Topic))
             ),
             predicatePossessionConstruction = Topic
         )
@@ -522,7 +523,7 @@ internal class PredicatePossessionDescriptionTest {
                 verbCasesSolver = mapOf(
                     Verb.toIntransitive() to SyntaxRelation.Argument to listOf(CaseValue.Absolutive),
                 ),
-                syntaxRelationSolver = mapOf(SyntaxRelation.Addressee to Noun.toDefault() to listOf(CaseValue.Dative)),
+                syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Addressee) to listOf(CaseValue.Dative)),
                 verbConstructions = VerbFormResolver(
                     rule { Verb + GeneralQuestion be construction }
                 )

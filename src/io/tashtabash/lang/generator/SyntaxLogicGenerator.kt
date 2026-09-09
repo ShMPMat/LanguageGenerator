@@ -1,6 +1,7 @@
 package io.tashtabash.lang.generator
 
 import io.tashtabash.lang.generator.supplement.additionalVerbTypes
+import io.tashtabash.lang.generator.supplement.mainRolePossibilities
 import io.tashtabash.lang.language.category.value.CategoryValue
 import io.tashtabash.lang.language.category.value.CategoryValues
 import io.tashtabash.lang.language.category.*
@@ -10,6 +11,7 @@ import io.tashtabash.lang.language.category.Number
 import io.tashtabash.lang.language.category.NumberValue.*
 import io.tashtabash.lang.language.category.paradigm.SourcedCategory
 import io.tashtabash.lang.language.category.paradigm.SourcedCategoryValues
+import io.tashtabash.lang.language.category.paradigm.SpeechPartChangeParadigm
 import io.tashtabash.lang.language.category.paradigm.WordChangeParadigm
 import io.tashtabash.lang.language.lexis.*
 import io.tashtabash.lang.language.lexis.SpeechPart.*
@@ -21,14 +23,18 @@ import io.tashtabash.lang.language.syntax.clause.construction.CopulaConstruction
 import io.tashtabash.lang.language.syntax.clause.construction.SerialAuxiliary
 import io.tashtabash.lang.language.syntax.clause.construction.VerbConstruction
 import io.tashtabash.lang.language.syntax.clause.description.AdjunctType
-import io.tashtabash.lang.language.syntax.clause.description.MainObjectType
 import io.tashtabash.lang.language.syntax.clause.description.ObjectType
 import io.tashtabash.lang.language.syntax.context.ContextValue.TimeContext
 import io.tashtabash.lang.language.syntax.context.ContextValue.TypeContext
+import io.tashtabash.lang.language.syntax.matcher.AllMatcher
+import io.tashtabash.lang.language.syntax.matcher.SyntaxRelationMatcher
+import io.tashtabash.lang.language.syntax.matcher.TypedSpeechPartMatcher
 import io.tashtabash.lang.utils.values
 import io.tashtabash.random.GenericSSO
 import io.tashtabash.random.singleton.*
 import io.tashtabash.random.withProb
+import kotlin.collections.plus
+import kotlin.collections.plusAssign
 import kotlin.collections.set
 
 
@@ -37,10 +43,6 @@ class SyntaxLogicGenerator(
     val syntaxParadigm: SyntaxParadigm,
     val auxGenerator: AuxGenerator
 ) {
-    private val nominalParadigms = changeParadigm.getParadigms(Noun) +
-            changeParadigm.getParadigms(PersonalPronoun) +
-            changeParadigm.getParadigms(DeixisPronoun)
-
     // This division into 2 distinct and always present Mood and Tense layers is pretty arbitrary, but it captured
     // the breadth of possible generated outcomes at the point of me writing this.
     private val moodVerbFormLayer: MutableList<Pair<ContextMatcher, SourcedCategoryValues>> = mutableListOf()
@@ -76,7 +78,7 @@ class SyntaxLogicGenerator(
 
         val copulas = syntaxParadigm.copula.copula.map { it.value }
 
-        for (speechPartParadigm in nominalParadigms)
+        for (speechPartParadigm in changeParadigm.nominalParadigms)
             for (copula in copulas) {
                 copulaCaseSolver[copula to SyntaxRelation.Agent to speechPartParadigm.speechPart] = listOf(
                     CaseValue.Nominative.withProb(0.9),
@@ -104,67 +106,49 @@ class SyntaxLogicGenerator(
         return copulaCaseSolver
     }
 
-    private fun findCaseWrapped(caseValues: List<CategoryValue>, caseValue: CaseValue): List<CategoryValue>? =
-        caseValues.firstOrNull { it == caseValue }
-        ?.let { listOf(it) }
+    private fun generateSyntaxRelationSolver(): List<Pair<SyntaxRelationMatcher, CategoryValues>> {
+        val syntaxRelationSolver = mutableListOf<Pair<SyntaxRelationMatcher, CategoryValues>>()
 
-    private fun findAdpositionForCase(adpositionValues: List<CategoryValue>, caseValue: CaseValue): List<CategoryValue> {
+        // Generate the default cases
+        for (speechPartParadigm in changeParadigm.nominalParadigms) {
+            for (adjunctType in AdjunctType.entries)
+                syntaxRelationSolver += TypedSpeechPartMatcher(adjunctType.relation, speechPartParadigm.speechPart) to
+                        CaseGenerator(speechPartParadigm).findCaseValues(adjunctType.caseValue)
 
+            syntaxRelationSolver += TypedSpeechPartMatcher(SyntaxRelation.Possessor, speechPartParadigm.speechPart) to
+                    CaseGenerator(speechPartParadigm).findCaseValues(CaseValue.Genitive)
+        }
 
-        return adpositionValues.firstOrNull { it.semanticsCore.meaningCluster == caseValue.semanticsCore.meaningCluster }
-            ?.let { listOf(it) }
-            ?: emptyList()
-    }
+        collapseSyntaxRelationSolver(syntaxRelationSolver)
 
-    private fun generateSyntaxRelationSolver(): Map<Pair<SyntaxRelation, TypedSpeechPart>, CategoryValues> {
-        val syntaxRelationSolver: MutableMap<Pair<SyntaxRelation, TypedSpeechPart>, CategoryValues> = mutableMapOf()
-
-        for (speechPartParadigm in nominalParadigms) {
-            val caseValues = speechPartParadigm.getCategoryValues(caseName)
-            val adpositionValues = speechPartParadigm.getCategoryValues(adpositionName)
-
-            val governedCase = generateAdpositionGovernanceCase(speechPartParadigm[caseName])
-
-            for ((case, syntaxRelation) in AdjunctType.entries.map { it.caseValue to it.relation }) {
-                syntaxRelationSolver[syntaxRelation to speechPartParadigm.speechPart] = findCaseWrapped(caseValues, case)
-                    ?: (governedCase + findAdpositionForCase(adpositionValues, case))
-            }
-
-            // Override some relations to another case
+        // Generate exceptions in the paradigm
+        for (speechPartParadigm in changeParadigm.nominalParadigms)
             for ((value, probability) in additionalCasePossibilities)
                 probability.chanceOf {
                     val (syntaxRelation, caseValue) = value
 
-                    syntaxRelationSolver[syntaxRelation to speechPartParadigm.speechPart] = findCaseWrapped(caseValues, caseValue)
-                        ?: (governedCase + findAdpositionForCase(adpositionValues, caseValue))
+                    syntaxRelationSolver += TypedSpeechPartMatcher(syntaxRelation, speechPartParadigm.speechPart) to
+                            CaseGenerator(speechPartParadigm).findCaseValues(caseValue)
                 }
 
-            syntaxRelationSolver[SyntaxRelation.Possessor to speechPartParadigm.speechPart] = findCaseWrapped(caseValues, CaseValue.Genitive)
-                ?: (governedCase + findAdpositionForCase(adpositionValues, CaseValue.Genitive))
-        }
-
-        return syntaxRelationSolver
+        return syntaxRelationSolver.reversed()
     }
 
-    private val additionalCasePossibilities = listOf(
-        (SyntaxRelation.Benefactor to CaseValue.Dative).withProb(.5),
-        (SyntaxRelation.Destination to CaseValue.Accusative).withProb(.25),
-        (SyntaxRelation.Destination to CaseValue.Nominative).withProb(.25),
-        (SyntaxRelation.Instrument to CaseValue.Locative).withProb(.05),
-        (SyntaxRelation.Instrument to CaseValue.Dative).withProb(.05),
-    )
+    private fun collapseSyntaxRelationSolver(solver: MutableList<Pair<SyntaxRelationMatcher, CategoryValues>>) {
+        for (relation in AdjunctType.entries.map { it.relation } + SyntaxRelation.Possessor) {
+            val relevantEntries = solver.filter {
+                it.first.let { m -> m is TypedSpeechPartMatcher && m.targetSyntaxRelation == relation }
+            }
 
-    private fun generateAdpositionGovernanceCase(caseCategory: SourcedCategory?): List<CategoryValue> {
-        // Adposition governs no case when it isn't compulsory
-        if (caseCategory?.compulsoryData?.isCompulsory != true) 0.5.chanceOf {
-            return listOf()
+            if (relevantEntries.size != changeParadigm.nominalParadigms.size)
+                continue
+            val firstCategories = relevantEntries[0].second
+            if (!relevantEntries.all { it.second == firstCategories })
+                continue
+
+            solver.removeIf { it.first.let { m -> m is TypedSpeechPartMatcher && m.targetSyntaxRelation == relation } }
+            solver += AllMatcher(relation) to firstCategories
         }
-        val caseValues = caseCategory?.category?.actualValues ?: emptyList()
-
-        return findCaseWrapped(caseValues, CaseValue.Oblique)
-            ?: findCaseWrapped(caseValues, CaseValue.Absolutive)
-            ?: findCaseWrapped(caseValues, CaseValue.Nominative)
-            ?: emptyList()
     }
 
     private fun generateVerbFormSolver(): VerbFormResolver<SourcedCategoryValues> {
@@ -512,3 +496,46 @@ private val auxCategories = mapOf<TimeContext, List<GenericSSO<TenseValue>>>(
     TimeContext.Regular to listOf(TenseValue.Present.withProb(.9)),
     TimeContext.Present to listOf(TenseValue.Present.withProb(.9)), // The same as for Regular
 )
+
+val additionalCasePossibilities = listOf(
+    (SyntaxRelation.Benefactor to CaseValue.Dative).withProb(.5),
+    (SyntaxRelation.Destination to CaseValue.Accusative).withProb(.25),
+    (SyntaxRelation.Destination to CaseValue.Nominative).withProb(.25),
+    (SyntaxRelation.Instrument to CaseValue.Locative).withProb(.05),
+    (SyntaxRelation.Instrument to CaseValue.Dative).withProb(.05),
+)
+
+class CaseGenerator(val speechPartParadigm: SpeechPartChangeParadigm) {
+    fun findCaseValues(caseValue: CaseValue): List<CategoryValue> {
+        val caseValues = speechPartParadigm.getCategoryValues(caseName)
+        val adpositionValues = speechPartParadigm.getCategoryValues(adpositionName)
+        val governedCase = generateAdpositionGovernanceCase(speechPartParadigm[caseName])
+
+        return findCaseWrapped(caseValues, caseValue)
+            ?: (governedCase + findAdpositionForCase(adpositionValues, caseValue))
+    }
+
+    private fun generateAdpositionGovernanceCase(caseCategory: SourcedCategory?): List<CategoryValue> {
+        // Adposition governs no case when it isn't compulsory
+        if (caseCategory?.compulsoryData?.isCompulsory != true) .5.chanceOf {
+            return listOf()
+        }
+        val caseValues = caseCategory?.category?.actualValues ?: emptyList()
+
+        val possibleCases = listOf(CaseValue.Oblique, CaseValue.Absolutive) +
+                listOf(CaseValue.Accusative, CaseValue.Dative, CaseValue.Nominative).randomElement()
+
+        return possibleCases.firstNotNullOfOrNull { findCaseWrapped(caseValues, it) }
+            ?: emptyList()
+    }
+
+    private fun findCaseWrapped(caseValues: List<CategoryValue>, caseValue: CaseValue): List<CategoryValue>? =
+        caseValues.firstOrNull { it == caseValue }
+            ?.let { listOf(it) }
+
+    private fun findAdpositionForCase(adpositionValues: List<CategoryValue>, caseValue: CaseValue): List<CategoryValue> {
+        return adpositionValues.firstOrNull { it.semanticsCore.meaningCluster == caseValue.semanticsCore.meaningCluster }
+            ?.let { listOf(it) }
+            ?: emptyList()
+    }
+}

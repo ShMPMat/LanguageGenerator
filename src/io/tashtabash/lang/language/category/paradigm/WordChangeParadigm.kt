@@ -10,6 +10,9 @@ import io.tashtabash.lang.language.category.realization.analyticalRealizations
 import io.tashtabash.lang.language.diachronicity.PhonologicalRule
 import io.tashtabash.lang.language.diachronicity.PhonologicalRuleApplicator
 import io.tashtabash.lang.language.lexis.*
+import io.tashtabash.lang.language.lexis.SpeechPart.DeixisPronoun
+import io.tashtabash.lang.language.lexis.SpeechPart.Noun
+import io.tashtabash.lang.language.lexis.SpeechPart.PersonalPronoun
 import io.tashtabash.lang.language.syntax.SyntaxRelation
 import io.tashtabash.lang.language.syntax.sequence.*
 import io.tashtabash.lang.utils.cartesianProduct
@@ -81,7 +84,7 @@ data class WordChangeParadigm(
         values: Set<SourcedCategoryValue>,
         rootSpeechPart: SpeechPart?
     ): SourcedCategoryValues = when (rootSpeechPart) {
-        SpeechPart.Noun -> values.map {
+        Noun -> values.map {
             it.copy(source = Agreement(SyntaxRelation.Agent, nominals))
         }
         else -> throw ChangeException("Can't convert category values for a dependent clause of $rootSpeechPart")
@@ -127,6 +130,12 @@ data class WordChangeParadigm(
     fun getParadigms(speechPart: SpeechPart) = speechPartChangeParadigms
         .entries.filter { it.key.type == speechPart }
         .map { it.value }
+
+    val nominalParadigms by lazy {
+        getParadigms(Noun) +
+                getParadigms(PersonalPronoun) +
+                getParadigms(DeixisPronoun)
+    }
 
     fun getSpeechParts(speechPart: SpeechPart) = speechPartChangeParadigms
         .keys.filter { it.type == speechPart }

@@ -16,6 +16,7 @@ import io.tashtabash.lang.language.syntax.clause.description.ObjectType
 import io.tashtabash.lang.language.syntax.clause.syntax.SyntaxNode
 import io.tashtabash.lang.language.syntax.context.DescriptionContext
 import io.tashtabash.lang.language.syntax.context.ContextValue.*
+import io.tashtabash.lang.language.syntax.matcher.SyntaxRelationMatcher
 import io.tashtabash.lang.language.syntax.transformer.SyntaxNodeMatcher
 import io.tashtabash.lang.language.syntax.transformer.Transformer
 import kotlin.math.abs
@@ -29,7 +30,7 @@ data class SyntaxLogic(
     // Maps Clause-level syntactic relations to specific category values (cases/adpositions)
     private val verbCasesSolver: Map<Pair<TypedSpeechPart, SyntaxRelation>, CategoryValues> = mapOf(),
     private val copulaCaseSolver: Map<Pair<Pair<CopulaConstruction, SyntaxRelation>, TypedSpeechPart>, CategoryValues> = mapOf(),
-    private val syntaxRelationSolver: Map<Pair<SyntaxRelation, TypedSpeechPart>, CategoryValues> = mapOf(),
+    val syntaxRelationSolver: List<Pair<SyntaxRelationMatcher, CategoryValues>> = listOf(),
     private val numberCategorySolver: NumberCategorySolver? = null,
     private val nounClassCategorySolver: Map<NounClassValue, NounClassValue>? = null,
     private val deixisDefinitenessCategorySolver: Map<Pair<DeixisValue?, TypedSpeechPart>, CategoryValues> = mapOf(),
@@ -93,7 +94,11 @@ data class SyntaxLogic(
         copulaCaseSolver.getValue(copulaType to syntaxRelation to speechPart)
 
     fun resolveSyntaxRelationToCase(syntaxRelation: SyntaxRelation, speechPart: TypedSpeechPart): CategoryValues =
-        syntaxRelationSolver.getValue(syntaxRelation to speechPart)
+//        syntaxRelationSolver.first { it.first.match(syntaxRelation, speechPart) }
+//            .second
+        syntaxRelationSolver.firstOrNull { it.first.match(syntaxRelation, speechPart) }
+            ?.second
+            ?: throw LanguageException("No handler for syntax relation ${syntaxRelation.name}")
 
     fun resolveVerbForm(language: Language, verbType: TypedSpeechPart, context: DescriptionContext): List<SourcedCategoryValue> =
         resolveTime(language, verbType, context) +
@@ -220,8 +225,7 @@ data class SyntaxLogic(
         |${
         syntaxRelationSolver.map { (context, categories) ->
             listOf(
-                "For ${context.first}, ",
-                "${context.second} ",
+                "For ${context}, ",
                 " used cases are: " + categories.joinToString(", ")
             )
         }

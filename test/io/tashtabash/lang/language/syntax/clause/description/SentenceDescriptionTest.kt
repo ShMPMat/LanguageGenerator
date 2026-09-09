@@ -27,6 +27,7 @@ import io.tashtabash.lang.language.syntax.context.ContextValue.TimeContext.FarFu
 import io.tashtabash.lang.language.syntax.context.ContextValue.TypeContext.*
 import io.tashtabash.lang.language.syntax.context.Priority.Explicit
 import io.tashtabash.lang.language.syntax.context.Priority.Implicit
+import io.tashtabash.lang.language.syntax.matcher.AllMatcher
 import io.tashtabash.lang.language.syntax.transformer.*
 import io.tashtabash.lang.language.util.*
 import io.tashtabash.random.singleton.RandomSingleton
@@ -218,7 +219,7 @@ internal class SentenceDescriptionTest {
                     Verb.toIntransitive() to MainObjectType.Agent to Argument,
                     Verb.toIntransitive() to MainObjectType.Patient to Benefactor
                 ),
-                syntaxRelationSolver = mapOf(Benefactor to Noun.toDefault() to listOf(CaseValue.Benefactive))
+                syntaxRelationSolver = listOf(AllMatcher(Benefactor) to listOf(CaseValue.Benefactive))
             )
         )
         // Set up descriptions
@@ -432,7 +433,7 @@ internal class SentenceDescriptionTest {
                 verbCasesSolver = mapOf(
                     Verb.toIntransitive() to Argument to listOf(CaseValue.Absolutive)
                 ),
-                syntaxRelationSolver = mapOf(Benefactor to Noun.toDefault() to listOf(CaseValue.Benefactive))
+                syntaxRelationSolver = listOf(AllMatcher(Benefactor) to listOf(CaseValue.Benefactive))
             )
         )
         // Set up descriptions
@@ -596,7 +597,7 @@ internal class SentenceDescriptionTest {
                 verbCasesSolver = mapOf(
                     Verb.toIntransitive() to Argument to listOf(CaseValue.Absolutive)
                 ),
-                syntaxRelationSolver = mapOf(Benefactor to Noun.toDefault() to listOf(CaseValue.Benefactive)),
+                syntaxRelationSolver = listOf(AllMatcher(Benefactor) to listOf(CaseValue.Benefactive)),
                 numberCategorySolver = NumberCategorySolver(
                     mapOf(NumberValue.Singular to 1..1, NumberValue.Plural to 2..Int.MAX_VALUE),
                     NumberValue.Plural
