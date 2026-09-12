@@ -39,8 +39,7 @@ private fun simplifyTypePairsInRules(templateChanges: List<TemplateChange>): Lis
     val resultTemplateChanges = templateChanges.toMutableList()
 
     for (i in 0..resultTemplateChanges.size - phonemeTypeNumber) {
-        var window = templateChanges.drop(i)
-            .take(phonemeTypeNumber)
+        var window = templateChanges.subList(i, i + phonemeTypeNumber)
             .filterIsInstance<TemplateSingleChange>()
         var isMirrored = false
 
