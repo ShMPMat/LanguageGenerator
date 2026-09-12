@@ -90,8 +90,10 @@ internal class PhonemeMatcherTest {
         val matcher = CharacteristicPhonemeMatcher(ArticulationPlace.Alveolar, ArticulationManner.Stop)
 
         assertEquals(
-            listOf("t", "d", "t:", "d:", "tʷ", "dʷ", "t:ʷ", "d:ʷ", "tʲ", "dʲ", "t:ʲ", "d:ʲ", "tʷʲ", "dʷʲ", "t:ʷʲ", "d:ʷʲ").map { testPhonemeContainer.getPhoneme(it) },
-            testPhonemeContainer.phonemes.filter { matcher.match(it) }
+            listOf("t", "d", "tʲ", "dʲ", "tʷ", "dʷ", "tʲʷ", "dʲʷ", "t:", "d:", "tʷ:", "dʷ:", "tʲ:", "dʲ:", "tʲʷ:", "dʲʷ:")
+                .map { testPhonemeContainer.getPhoneme(it) }
+                .sortedBy { it.symbol },
+            testPhonemeContainer.phonemes.filter { matcher.match(it) }.sortedBy { it.symbol }
         )
     }
 

@@ -21,9 +21,9 @@ class PhonemeGenerator(private val phonemePool: PhonemeContainer) {
     )
 
     private val consonantDiversityApplicators = listOf(
-        ConsonantLengthApplicator,
+        ConsonantPalatalizationApplicator,
         ConsonantLabializationApplicator,
-        ConsonantPalatalizationApplicator
+        ConsonantLengthApplicator
     )
 
     val allPossiblePhonemes: PhonemeContainer by lazy {
