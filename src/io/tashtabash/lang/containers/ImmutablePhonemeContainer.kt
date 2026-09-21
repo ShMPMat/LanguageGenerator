@@ -10,6 +10,7 @@ data class ImmutablePhonemeContainer(override val phonemes: List<Phoneme>) : Pho
 
     override fun toString() = phonemes.groupBy { it.type }
         .entries
+        .sortedByDescending { it.key }
         .joinToString { (type, phonemes: List<Phoneme>) ->
             val sortedPhonemes = phonemes.sortedWith(
                 compareBy<Phoneme> { it.articulationPlace }
