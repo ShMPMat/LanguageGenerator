@@ -7,6 +7,7 @@ import io.tashtabash.lang.language.syntax.clause.description.MainObjectType
 import io.tashtabash.lang.language.syntax.clause.description.MainObjectType.*
 import io.tashtabash.random.withProb
 
+
 data class AdditionalVerbType(
     val speechPart: TypedSpeechPart,
     val tag: SemanticsTag, // The tag with which verbs which **may** be this type are marked
@@ -25,7 +26,6 @@ val additionalVerbTypes = listOf(// For now all of them are "intransitive"
     AdditionalVerbType(TypedSpeechPart(Verb, "Feeling"), SemanticsTag("feeling"), listOf(Experiencer, Stimulus), .05),
     AdditionalVerbType(TypedSpeechPart(Verb, "Movement"), SemanticsTag("movement"), listOf(), .0, "intrans"),
 )
-
 
 val mainRolePossibilities = mapOf(
     Experiencer to listOf(
