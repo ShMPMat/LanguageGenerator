@@ -199,7 +199,7 @@ fun printMorphemeInfo(word: Word, printDerivation: Boolean): String {
                     printedMorphemeData += "."
 
                 printedMorphemeData += derivationValues
-                    .joinToString { it.shortName }
+                    .joinToString(",") { it.shortName }
             }
 
             val printedSemantics = getSemanticsPrinted(word, printedMorphemeData)
