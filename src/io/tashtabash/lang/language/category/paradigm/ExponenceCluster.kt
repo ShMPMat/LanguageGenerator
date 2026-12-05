@@ -11,11 +11,11 @@ import io.tashtabash.lang.utils.cartesianProduct
 import io.tashtabash.lang.utils.notEqualsByElement
 
 
-class ExponenceCluster(
-    val categories: List<SourcedCategory>,
-    possibleValues: Set<SourcedCategoryValues> = categories.map { it.actualSourcedValues }.cartesianProduct().toSet()
-) {
-    constructor(vararg categories: SourcedCategory): this(categories.toList())
+class ExponenceCluster(val categories: List<SourcedCategory>, possibleValues: Set<SourcedCategoryValues>) {
+    constructor(vararg categories: SourcedCategory): this(
+        categories.toList(),
+        categories.map { it.actualSourcedValues }.cartesianProduct().toSet()
+    )
 
     val possibleValues: List<ExponenceValue> = possibleValues
         .map { ExponenceValue(it, this) }
