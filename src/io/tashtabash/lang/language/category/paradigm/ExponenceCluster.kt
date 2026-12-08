@@ -31,7 +31,6 @@ class ExponenceCluster(val categories: List<SourcedCategory>, possibleValues: Se
 
             val neededValues = categoryValues
                 .filter { v -> categories.any { it.containsValue(v) } }
-
             if (neededValues.isEmpty())
                 return null
 
@@ -62,6 +61,7 @@ class ExponenceCluster(val categories: List<SourcedCategory>, possibleValues: Se
     override fun toString() = categories.joinToString("\n")
 }
 
+//TODO do we need the parent cluster? maybe not?
 data class ExponenceValue(val categoryValues: List<SourcedCategoryValue>, val parentCluster: ExponenceCluster) {
     init {
         val valueTypesAmount = categoryValues.groupBy { it.categoryValue.parentClassName to it.source }.size
