@@ -7,7 +7,7 @@ interface ApplicatorSource {
     val map: ApplicatorMap
     val originalMap: ApplicatorMap
 
-    fun mapApplicators(mapper: (ExponenceValue, CategoryApplicator) -> CategoryApplicator) : ApplicatorSource
+    fun mapApplicators(mapper: (ExponenceValue, CategoryApplicator) -> CategoryApplicator?) : ApplicatorSource
     fun copy() : ApplicatorSource
 }
 
@@ -15,9 +15,13 @@ interface ApplicatorSource {
 data class MapApplicatorSource(override val map: ApplicatorMap = ApplicatorMap()) : ApplicatorSource {
     override val originalMap = map
 
-    override fun mapApplicators(mapper: (ExponenceValue, CategoryApplicator) -> CategoryApplicator) =
+    override fun mapApplicators(mapper: (ExponenceValue, CategoryApplicator) -> CategoryApplicator?) =
         MapApplicatorSource(
-            ApplicatorMap(map.mapValues { (e, a) -> mapper(e, a) })
+            ApplicatorMap(
+                map.mapNotNull { (key, value) ->
+                    mapper(key, value)?.let { mappedValue -> key to mappedValue }
+                }.toMap()
+            )
         )
 
     override fun copy() = MapApplicatorSource(ApplicatorMap(map))
