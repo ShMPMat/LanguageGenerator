@@ -18,7 +18,24 @@ class ExponenceCluster(val categories: List<SourcedCategory>, possibleValues: Se
     )
 
     val possibleValues: List<ExponenceValue> = possibleValues
-        .map { ExponenceValue(it, this) }
+        .map { categoryValues ->
+            if (!isValidValueList(categoryValues))
+                throw LanguageException(
+                    "Tried to create Exponence Value for ${getValueTypesNumber(categoryValues)} categories," +
+                            "but Exponence Cluster has ${categories.size} categories"
+                )
+
+            var currentCategoryIndex = 0
+            for (value in categoryValues)
+                if (!categories[currentCategoryIndex].containsValue(value))
+                    if (categories[currentCategoryIndex + 1].containsValue(value))
+                        currentCategoryIndex++
+                    else throw LanguageException(
+                        "categoryValues in ExponenceValue are ordered not in the same as Categories in ExponenceCluster"
+                    )
+
+            ExponenceValue(categoryValues)
+        }
 
     val isCompulsory = categories.all { it.compulsoryData.isCompulsory }
 
@@ -41,6 +58,9 @@ class ExponenceCluster(val categories: List<SourcedCategory>, possibleValues: Se
         }
     }
 
+    fun isValidValueList(categoryValues: List<SourcedCategoryValue>): Boolean =
+        categories.size == getValueTypesNumber(categoryValues)
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is ExponenceCluster) return false
@@ -61,27 +81,7 @@ class ExponenceCluster(val categories: List<SourcedCategory>, possibleValues: Se
     override fun toString() = categories.joinToString("\n")
 }
 
-//TODO do we need the parent cluster? maybe not?
-data class ExponenceValue(val categoryValues: List<SourcedCategoryValue>, val parentCluster: ExponenceCluster) {
-    init {
-        val valueTypesAmount = categoryValues.groupBy { it.categoryValue.parentClassName to it.source }.size
-
-        if (parentCluster.categories.size != valueTypesAmount)
-            throw LanguageException(
-                "Tried to create Exponence Value for $valueTypesAmount categories," +
-                        "but Exponence Cluster has ${parentCluster.categories.size} categories"
-            )
-
-        var currentCategoryIndex = 0
-        for (value in categoryValues)
-            if (!parentCluster.categories[currentCategoryIndex].containsValue(value))
-                if (parentCluster.categories[currentCategoryIndex + 1].containsValue(value))
-                    currentCategoryIndex++
-                else throw LanguageException(
-                    "Category Values in Exponence Value are ordered not in the same as  Categories in Exponence Cluster"
-                )
-    }
-
+class ExponenceValue internal constructor(val categoryValues: List<SourcedCategoryValue>) {
     val core: SemanticsCore
         get() {
             val semanticsCores = categoryValues.map { it.categoryValue.semanticsCore }
@@ -109,18 +109,18 @@ data class ExponenceValue(val categoryValues: List<SourcedCategoryValue>, val pa
 
         other as ExponenceValue
 
-        if (categoryValues != other.categoryValues) return false
-        if (parentCluster.categories != other.parentCluster.categories) return false
-
-        return true
+        return categoryValues == other.categoryValues
     }
 
     override fun hashCode(): Int {
-        var result = categoryValues.hashCode()
-        result = 31 * result + parentCluster.categories.hashCode()
+        val result = categoryValues.hashCode()
         return result
     }
 }
+
+private fun getValueTypesNumber(categoryValues: List<SourcedCategoryValue>): Int =
+    categoryValues.groupBy { it.categoryValue.parentClassName to it.source }
+        .size
 
 data class SourcedCategory(val category: Category<*>, val source: CategorySource, var compulsoryData: CompulsoryData) {
     val allPossibleSourcedValues = category.allPossibleValues.map { SourcedCategoryValue(it, source, this) }
