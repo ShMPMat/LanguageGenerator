@@ -1,5 +1,6 @@
 package io.tashtabash.lang.language.category.paradigm
 
+import io.tashtabash.lang.language.category.realization.CategoryApplicator
 import io.tashtabash.lang.language.syntax.sequence.LatchedWord
 import io.tashtabash.lang.language.syntax.sequence.toFoldedWordSequence
 
@@ -13,6 +14,8 @@ interface CategoryHandler {
     ): WordClauseResult
 
     fun copy(): CategoryHandler
+
+    fun mapApplicators(mapper: (ExponenceValue, CategoryApplicator) -> CategoryApplicator?) : CategoryHandler
 }
 
 data class SyntheticCategoryHandler(val applicatorSource: ApplicatorSource): CategoryHandler {
@@ -47,6 +50,13 @@ data class SyntheticCategoryHandler(val applicatorSource: ApplicatorSource): Cat
 
     override fun copy() = SyntheticCategoryHandler(applicatorSource.copy())
 
+    override fun mapApplicators(mapper: (ExponenceValue, CategoryApplicator) -> CategoryApplicator?) =
+        SyntheticCategoryHandler(
+            applicatorSource.mapApplicators { value, applicator ->
+                mapper(value, applicator)
+            }
+        )
+
     override fun toString() = "$applicatorSource\n" + applicatorSource.map.entries
         .map { it.key.toString() + ": " + it.value }
         .sortedWith(naturalOrder())
@@ -70,6 +80,9 @@ data class LinkCategoryHandler(val source: SpeechPartChangeParadigm, val applica
         .apply(wordClause, exponenceValue, actualValues)
 
     override fun copy() = LinkCategoryHandler(source, applicatorIdx)
+
+    override fun mapApplicators(mapper: (ExponenceValue, CategoryApplicator) -> CategoryApplicator?) =
+        this // Don't map anything, if the change is global, the map will be mapped in the source
 
     override fun toString() =
         " (The same as for ${source.speechPart})"

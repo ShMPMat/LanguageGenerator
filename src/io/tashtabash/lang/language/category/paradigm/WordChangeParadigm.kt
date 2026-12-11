@@ -1,6 +1,5 @@
 package io.tashtabash.lang.language.category.paradigm
 
-import io.tashtabash.lang.language.LanguageException
 import io.tashtabash.lang.language.category.Category
 import io.tashtabash.lang.language.category.CategorySource.*
 import io.tashtabash.lang.language.category.realization.CategoryApplicator
@@ -285,16 +284,7 @@ data class WordChangeParadigm(
         speechPartChangeParadigms.mapValues { (_, speechPartChangeParadigm) ->
             val mappedApplicators = speechPartChangeParadigm.applicators
                 .map { (exponenceCluster, source) ->
-                    exponenceCluster to when (source) {
-                        is SyntheticCategoryHandler -> SyntheticCategoryHandler(
-                            source.applicatorSource.mapApplicators { _, applicator ->
-                                mapper(applicator)
-                            }
-                        )
-                        // Don't map anything, if the change is global, the map will be mapped in the source
-                        is LinkCategoryHandler -> source
-                        else -> throw LanguageException("Unexpected source type ${source::class}")
-                    }
+                    exponenceCluster to source.mapApplicators { _, applicator -> mapper(applicator) }
                 }
 
             speechPartChangeParadigm.copy(applicators = mappedApplicators)
