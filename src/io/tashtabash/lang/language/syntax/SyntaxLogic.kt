@@ -16,6 +16,7 @@ import io.tashtabash.lang.language.syntax.clause.description.ObjectType
 import io.tashtabash.lang.language.syntax.clause.syntax.SyntaxNode
 import io.tashtabash.lang.language.syntax.context.DescriptionContext
 import io.tashtabash.lang.language.syntax.context.ContextValue.*
+import io.tashtabash.lang.language.syntax.matcher.MatchPayload
 import io.tashtabash.lang.language.syntax.matcher.SyntaxRelationMatcher
 import io.tashtabash.lang.language.syntax.transformer.SyntaxNodeMatcher
 import io.tashtabash.lang.language.syntax.transformer.Transformer
@@ -85,7 +86,7 @@ data class SyntaxLogic(
     }
 
     fun resolveVerbCase(verbType: TypedSpeechPart, syntaxRelation: SyntaxRelation): CategoryValues =
-        verbCasesSolver.firstOrNull { (matcher) -> matcher.match(syntaxRelation, verbType) }
+        verbCasesSolver.firstOrNull { (matcher) -> matcher.match(MatchPayload(syntaxRelation, verbType)) }
             ?.second
             ?: throw LanguageException("No handler for syntax relation ${syntaxRelation.name}")
 
@@ -97,7 +98,7 @@ data class SyntaxLogic(
         copulaCaseSolver.getValue(copulaType to syntaxRelation to speechPart)
 
     fun resolveSyntaxRelationToCase(syntaxRelation: SyntaxRelation, speechPart: TypedSpeechPart): CategoryValues =
-        syntaxRelationSolver.firstOrNull { (matcher) -> matcher.match(syntaxRelation, speechPart) }
+        syntaxRelationSolver.firstOrNull { (matcher) -> matcher.match(MatchPayload(syntaxRelation, speechPart)) }
             ?.second
             ?: throw LanguageException("No handler for syntax relation ${syntaxRelation.name}")
 
