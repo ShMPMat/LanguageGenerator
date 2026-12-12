@@ -2,6 +2,7 @@ package io.tashtabash.lang.generator
 
 import io.tashtabash.lang.generator.supplement.additionalVerbTypes
 import io.tashtabash.lang.generator.supplement.mainRolePossibilities
+import io.tashtabash.lang.generator.util.GeneratorException
 import io.tashtabash.lang.language.category.value.CategoryValue
 import io.tashtabash.lang.language.category.value.CategoryValues
 import io.tashtabash.lang.language.category.*
@@ -9,7 +10,6 @@ import io.tashtabash.lang.language.category.DeixisValue.*
 import io.tashtabash.lang.language.category.NounClassValue.*
 import io.tashtabash.lang.language.category.Number
 import io.tashtabash.lang.language.category.NumberValue.*
-import io.tashtabash.lang.language.category.paradigm.SourcedCategory
 import io.tashtabash.lang.language.category.paradigm.SourcedCategoryValues
 import io.tashtabash.lang.language.category.paradigm.SpeechPartChangeParadigm
 import io.tashtabash.lang.language.category.paradigm.WordChangeParadigm
@@ -505,29 +505,47 @@ val additionalCasePossibilities = listOf(
     (SyntaxRelation.Instrument to CaseValue.Dative).withProb(.05),
 )
 
-class CaseGenerator(val speechPartParadigm: SpeechPartChangeParadigm) {
-    fun findCaseValues(caseValue: CaseValue): List<CategoryValue> {
-        val caseValues = speechPartParadigm.getCategoryValues(caseName)
-        val adpositionValues = speechPartParadigm.getCategoryValues(adpositionName)
-        val governedCase = generateAdpositionGovernanceCase(speechPartParadigm[caseName])
+class CaseGenerator(val speechPartParadigms: List<SpeechPartChangeParadigm>) {
+    constructor(speechPartParadigm: SpeechPartChangeParadigm) : this(listOf(speechPartParadigm))
+
+    fun isPossible(caseValue: CaseValue): Boolean {
+        try {
+            findCaseValues(caseValue)
+            return true
+        } catch (e: GeneratorException) {
+            return false
+        }
+    }
+
+    fun findCaseValues(caseValue: CaseValue): CategoryValues {
+        val caseValues = getPresentValues(caseName)
+        val adpositionValues = getPresentValues(adpositionName)
+        val governedCase = generateAdpositionGovernanceCase()
 
         return findCaseWrapped(caseValues, caseValue)
             ?: (governedCase + findAdpositionForCase(adpositionValues, caseValue))
     }
 
-    private fun generateAdpositionGovernanceCase(caseCategory: SourcedCategory?): List<CategoryValue> {
+    private fun generateAdpositionGovernanceCase(): CategoryValues {
+        val isAnyCompulsory = speechPartParadigms.any { it[caseName]?.compulsoryData?.isCompulsory == true }
         // Adposition governs no case when it isn't compulsory
-        if (caseCategory?.compulsoryData?.isCompulsory != true) .5.chanceOf {
+        if (!isAnyCompulsory) .5.chanceOf {
             return listOf()
         }
-        val caseValues = caseCategory?.category?.actualValues ?: emptyList()
 
+        val caseValues = getPresentValues(caseName)
         val possibleCases = listOf(CaseValue.Oblique, CaseValue.Absolutive) +
-                listOf(CaseValue.Accusative, CaseValue.Dative, CaseValue.Nominative).randomElement()
+                listOf(CaseValue.Accusative, CaseValue.Dative, CaseValue.Nominative).shuffled(RandomSingleton.random)
 
         return possibleCases.firstNotNullOfOrNull { findCaseWrapped(caseValues, it) }
-            ?: emptyList()
+            ?: if (isAnyCompulsory)
+                throw GeneratorException("Can't generate compulsory governed case")
+            else emptyList()
     }
+
+    private fun getPresentValues(paradigmName: String): CategoryValues =
+        speechPartParadigms.map { it.getCategoryValues(paradigmName) }
+            .reduce { acc, c -> acc.intersect(c).toList() }
 
     private fun findCaseWrapped(caseValues: List<CategoryValue>, caseValue: CaseValue): List<CategoryValue>? =
         caseValues.firstOrNull { it == caseValue }
