@@ -29,6 +29,7 @@ import io.tashtabash.lang.language.syntax.context.ContextValue.TypeContext
 import io.tashtabash.lang.language.syntax.matcher.AllMatcher
 import io.tashtabash.lang.language.syntax.matcher.SyntaxRelationMatcher
 import io.tashtabash.lang.language.syntax.matcher.TypedSpeechPartMatcher
+import io.tashtabash.lang.language.syntax.matcher.UniversalMatcher
 import io.tashtabash.lang.utils.values
 import io.tashtabash.random.GenericSSO
 import io.tashtabash.random.singleton.*
@@ -81,10 +82,10 @@ class SyntaxLogicGenerator(
         for (speechPartParadigm in changeParadigm.nominalParadigms)
             for (copula in copulas) {
                 copulaCaseSolver[copula to SyntaxRelation.Agent to speechPartParadigm.speechPart] = listOf(
-                    CaseValue.Nominative.withProb(0.9),
-                    CaseValue.Absolutive.withProb(0.9),
-                    CaseValue.Ergative.withProb(0.1),
-                    CaseValue.Accusative.withProb(0.1)
+                    CaseValue.Nominative.withProb(.9),
+                    CaseValue.Absolutive.withProb(.9),
+                    CaseValue.Ergative.withProb(.1),
+                    CaseValue.Accusative.withProb(.1)
                 )
                     .filter { it.value in speechPartParadigm.getCategoryValues(caseName) }
                     .randomUnwrappedElementOrNull()
@@ -92,10 +93,10 @@ class SyntaxLogicGenerator(
                     ?: emptyList()
 
                 copulaCaseSolver[copula to SyntaxRelation.SubjectCompliment to speechPartParadigm.speechPart] = listOf(
-                    CaseValue.Nominative.withProb(0.5),
-                    CaseValue.Absolutive.withProb(0.5),
-                    CaseValue.Ergative.withProb(0.5),
-                    CaseValue.Accusative.withProb(0.5)
+                    CaseValue.Nominative.withProb(.5),
+                    CaseValue.Absolutive.withProb(.5),
+                    CaseValue.Ergative.withProb(.5),
+                    CaseValue.Accusative.withProb(.5)
                 )
                     .filter { it.value in speechPartParadigm.getCategoryValues(caseName) }
                     .randomUnwrappedElementOrNull()
@@ -119,7 +120,10 @@ class SyntaxLogicGenerator(
                     CaseGenerator(speechPartParadigm).findCaseValues(CaseValue.Genitive)
         }
 
-        collapseSyntaxRelationSolver(syntaxRelationSolver)
+        collapseSyntaxRelationSolver(
+            syntaxRelationSolver,
+            AdjunctType.entries.map { it.relation } + SyntaxRelation.Possessor,
+        )
 
         // Generate exceptions in the paradigm
         for (speechPartParadigm in changeParadigm.nominalParadigms)
@@ -134,17 +138,20 @@ class SyntaxLogicGenerator(
         return syntaxRelationSolver.reversed()
     }
 
-    private fun collapseSyntaxRelationSolver(solver: MutableList<Pair<SyntaxRelationMatcher, CategoryValues>>) {
-        for (relation in AdjunctType.entries.map { it.relation } + SyntaxRelation.Possessor) {
+    private fun collapseSyntaxRelationSolver(
+        solver: MutableList<Pair<SyntaxRelationMatcher, CategoryValues>>,
+        relations: List<SyntaxRelation>,
+    ) {
+        for (relation in relations) {
             val relevantEntries = solver.filter {
                 it.first.let { m -> m is TypedSpeechPartMatcher && m.targetSyntaxRelation == relation }
             }
 
-            if (relevantEntries.size != changeParadigm.nominalParadigms.size)
-                continue
+            if (relevantEntries.isNotEmpty() && solver.any { it.first.isWider(relevantEntries[0].first) })
+                continue // There are wider matchers, so `relevantEntries` probably don't cover all cases
             val firstCategories = relevantEntries[0].second
             if (!relevantEntries.all { it.second == firstCategories })
-                continue
+                continue // The matchers result in different categories
 
             solver.removeIf { it.first.let { m -> m is TypedSpeechPartMatcher && m.targetSyntaxRelation == relation } }
             solver += AllMatcher(relation) to firstCategories
@@ -276,39 +283,21 @@ class SyntaxLogicGenerator(
         }
     }
 
-    private fun generateVerbCaseSolver(): Map<Pair<TypedSpeechPart, SyntaxRelation/*TODO depend on speech part too*/>, CategoryValues> {
-        val result: MutableMap<Pair<TypedSpeechPart, SyntaxRelation>, CategoryValues> = mutableMapOf()
+    private fun generateVerbCaseSolver(): List<Pair<SyntaxRelationMatcher, CategoryValues>> {
+        val result: MutableList<Pair<SyntaxRelationMatcher, CategoryValues>> = mutableListOf()
         //TODO handle split
-        val verbParadigms = changeParadigm.getParadigms(Verb)
         val cases = changeParadigm[caseName].actualValues
 
-        for (verbTypeParadigm in verbParadigms) {
-            val verbType = verbTypeParadigm.speechPart
-            val isTransitive = verbType.subtype == defaultSubtype || verbType.subtype == infSubtype
-            val isIntransitive = verbType.subtype != defaultSubtype
-
-            if (CaseValue.Nominative in cases && CaseValue.Accusative in cases) {
-                if (isTransitive) {
-                    result[verbType to SyntaxRelation.Agent] = listOf(CaseValue.Nominative)
-                    result[verbType to SyntaxRelation.Patient] = listOf(CaseValue.Accusative)
-                }
-                if (isIntransitive)
-                    result[verbType to SyntaxRelation.Argument] = listOf(CaseValue.Nominative)
-
-            } else if (CaseValue.Ergative in cases && CaseValue.Absolutive in cases) {
-                if (isTransitive)
-                    result[verbType to SyntaxRelation.Agent] = listOf(CaseValue.Ergative)
-                result[verbType to SyntaxRelation.Patient] = listOf(CaseValue.Absolutive)
-                if (isIntransitive)
-                    result[verbType to SyntaxRelation.Argument] = listOf(CaseValue.Absolutive)
-            } else {
-                if (isTransitive)
-                    result[verbType to SyntaxRelation.Agent] = listOf()
-                    result[verbType to SyntaxRelation.Patient] = listOf()
-                if (isIntransitive)
-                    result[verbType to SyntaxRelation.Argument] = listOf()
-            }
-        }
+        if (CaseValue.Nominative in cases && CaseValue.Accusative in cases) {
+            result += AllMatcher(SyntaxRelation.Agent) to listOf(CaseValue.Nominative)
+            result += AllMatcher(SyntaxRelation.Patient) to listOf(CaseValue.Accusative)
+            result += AllMatcher(SyntaxRelation.Argument) to listOf(CaseValue.Nominative)
+        } else if (CaseValue.Ergative in cases && CaseValue.Absolutive in cases) {
+            result += AllMatcher(SyntaxRelation.Agent) to listOf(CaseValue.Ergative)
+            result += AllMatcher(SyntaxRelation.Patient) to listOf(CaseValue.Absolutive)
+            result += AllMatcher(SyntaxRelation.Argument) to listOf(CaseValue.Absolutive)
+        } else
+            result += UniversalMatcher to listOf()
 
         return result
     }
@@ -501,6 +490,7 @@ val additionalCasePossibilities = listOf(
     (SyntaxRelation.Benefactor to CaseValue.Dative).withProb(.5),
     (SyntaxRelation.Destination to CaseValue.Accusative).withProb(.25),
     (SyntaxRelation.Destination to CaseValue.Nominative).withProb(.25),
+    (SyntaxRelation.Source to CaseValue.Genitive).withProb(.05),
     (SyntaxRelation.Instrument to CaseValue.Locative).withProb(.05),
     (SyntaxRelation.Instrument to CaseValue.Dative).withProb(.05),
 )

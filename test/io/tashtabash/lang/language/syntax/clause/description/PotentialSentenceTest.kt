@@ -39,6 +39,8 @@ import io.tashtabash.lang.language.syntax.context.ContextValue.TimeContext.FarFu
 import io.tashtabash.lang.language.syntax.context.ContextValue.TimeContext.LongGonePast
 import io.tashtabash.lang.language.syntax.context.ContextValue.TypeContext.*
 import io.tashtabash.lang.language.syntax.context.Priority.*
+import io.tashtabash.lang.language.syntax.matcher.AllMatcher
+import io.tashtabash.lang.language.syntax.matcher.UniversalMatcher
 import io.tashtabash.lang.language.syntax.rule
 import io.tashtabash.lang.language.util.*
 import io.tashtabash.random.singleton.RandomSingleton
@@ -86,7 +88,7 @@ internal class PotentialSentenceTest {
                 verbFormSolver = VerbFormResolver(
                     rule { Verb + Potential be listOf(moodSourcedCategory[MoodValue.Potential]) }
                 ),
-                verbCasesSolver = mapOf(Verb.toIntransitive() to Argument to listOf()),
+                verbCasesSolver = listOf(UniversalMatcher to listOf()),
             ),
         )
         // Set up descriptions
@@ -129,7 +131,7 @@ internal class PotentialSentenceTest {
             Lexis(listOf(noun, verb, adverb), mapOf(AddAdverb("be.able") to SimpleWordPointer(adverb))),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = mapOf(Verb.toIntransitive() to Argument to listOf()),
+                verbCasesSolver = listOf(UniversalMatcher to listOf()),
                 verbConstructions = VerbFormResolver(rule { Verb + Potential be AddAdverb("be.able") })
             ),
         )
@@ -174,11 +176,7 @@ internal class PotentialSentenceTest {
             Lexis(listOf(noun, verbIntrans, verbTrans, aux), mapOf(auxConstruction to SimpleWordPointer(aux))),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = mapOf(
-                    Verb.toIntransitive() to Argument to listOf(),
-                    Verb.toDefault() to Agent to listOf(),
-                    Verb.toDefault() to Patient to listOf()
-                ),
+                verbCasesSolver =listOf(UniversalMatcher to listOf()),
                 verbConstructions = VerbFormResolver(
                     rule { Verb + Potential be auxConstruction }
                 )
@@ -253,13 +251,10 @@ internal class PotentialSentenceTest {
             Lexis(listOf(noun, verbIntrans, verbTrans, aux), mapOf(auxConstruction to SimpleWordPointer(aux))),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = mapOf(
-                    Verb.toIntransitive() to Argument to listOf(CaseValue.Nominative),
-                    Verb.toDefault() to Agent to listOf(CaseValue.Nominative),
-                    Verb.toDefault() to Patient to listOf(CaseValue.Accusative),
-                    Verb.toAux() to Argument to listOf(CaseValue.Nominative),
-                    Verb.toAux() to Agent to listOf(CaseValue.Nominative),
-                    Verb.toAux() to Patient to listOf(CaseValue.Accusative)
+                verbCasesSolver = listOf(
+                    AllMatcher(Argument) to listOf(CaseValue.Nominative),
+                    AllMatcher(Agent) to listOf(CaseValue.Nominative),
+                    AllMatcher(Patient) to listOf(CaseValue.Accusative),
                 ),
                 verbConstructions = VerbFormResolver(
                     rule { Verb + Potential be auxConstruction }
@@ -355,14 +350,7 @@ internal class PotentialSentenceTest {
             Lexis(listOf(pronoun, verbIntrans, verbTrans, aux), mapOf(auxConstruction to SimpleWordPointer(aux))),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = mapOf(
-                    Verb.toIntransitive() to Argument to listOf(),
-                    Verb.toDefault() to Agent to listOf(),
-                    Verb.toDefault() to Patient to listOf(),
-                    Verb.toAux() to Argument to listOf(),
-                    Verb.toAux() to Agent to listOf(),
-                    Verb.toAux() to Patient to listOf()
-                ),
+                verbCasesSolver = listOf(UniversalMatcher to listOf()),
                 verbConstructions = VerbFormResolver(
                     rule { Verb + Potential be auxConstruction }
                 )
@@ -469,11 +457,7 @@ internal class PotentialSentenceTest {
             Lexis(listOf(noun, verbIntrans, verbTrans, aux), mapOf(auxConstruction to SimpleWordPointer(aux))),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = mapOf(
-                    Verb.toIntransitive() to Argument to listOf(),
-                    Verb.toDefault() to Agent to listOf(),
-                    Verb.toDefault() to Patient to listOf()
-                ),
+                verbCasesSolver = listOf(UniversalMatcher to listOf()),
                 verbFormSolver = VerbFormResolver(
                     rule { Verb + LongGonePast be listOf(tenseSourcedCategory[TenseValue.Past]) }
                 ),
@@ -580,11 +564,7 @@ internal class PotentialSentenceTest {
             ),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = mapOf(
-                    Verb.toIntransitive() to Argument to listOf(),
-                    Verb.toDefault() to Agent to listOf(),
-                    Verb.toDefault() to Patient to listOf()
-                ),
+                verbCasesSolver = listOf(UniversalMatcher to listOf()),
                 verbFormSolver = VerbFormResolver(
                     rule { Verb + Potential be listOf(tenseSourcedCategory[TenseValue.Past]) },
                     rule { Verb + FarFuture be listOf(tenseSourcedCategory[TenseValue.Present]) },

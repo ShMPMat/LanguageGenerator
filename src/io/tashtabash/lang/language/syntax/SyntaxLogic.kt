@@ -19,6 +19,7 @@ import io.tashtabash.lang.language.syntax.context.ContextValue.*
 import io.tashtabash.lang.language.syntax.matcher.SyntaxRelationMatcher
 import io.tashtabash.lang.language.syntax.transformer.SyntaxNodeMatcher
 import io.tashtabash.lang.language.syntax.transformer.Transformer
+import kotlin.collections.firstOrNull
 import kotlin.math.abs
 
 
@@ -28,8 +29,8 @@ data class SyntaxLogic(
     // Maps Description-level semantic roles to Clause-level syntactic relations
     private val verbArgumentSolver: Map<Pair<TypedSpeechPart, ObjectType>, SyntaxRelation> = mapOf(),
     // Maps Clause-level syntactic relations to specific category values (cases/adpositions)
-    private val verbCasesSolver: Map<Pair<TypedSpeechPart, SyntaxRelation>, CategoryValues> = mapOf(),
-    private val copulaCaseSolver: Map<Pair<Pair<CopulaConstruction, SyntaxRelation>, TypedSpeechPart>, CategoryValues> = mapOf(),
+    val verbCasesSolver: List<Pair<SyntaxRelationMatcher, CategoryValues>> = listOf(),
+    val copulaCaseSolver: Map<Pair<Pair<CopulaConstruction, SyntaxRelation>, TypedSpeechPart>, CategoryValues> = mapOf(),
     val syntaxRelationSolver: List<Pair<SyntaxRelationMatcher, CategoryValues>> = listOf(),
     private val numberCategorySolver: NumberCategorySolver? = null,
     private val nounClassCategorySolver: Map<NounClassValue, NounClassValue>? = null,
@@ -84,7 +85,9 @@ data class SyntaxLogic(
     }
 
     fun resolveVerbCase(verbType: TypedSpeechPart, syntaxRelation: SyntaxRelation): CategoryValues =
-        verbCasesSolver.getValue(verbType to syntaxRelation)
+        verbCasesSolver.firstOrNull { (matcher) -> matcher.match(syntaxRelation, verbType) }
+            ?.second
+            ?: throw LanguageException("No handler for syntax relation ${syntaxRelation.name}")
 
     fun resolveCopulaCase(
         copulaType: CopulaConstruction,
@@ -94,9 +97,7 @@ data class SyntaxLogic(
         copulaCaseSolver.getValue(copulaType to syntaxRelation to speechPart)
 
     fun resolveSyntaxRelationToCase(syntaxRelation: SyntaxRelation, speechPart: TypedSpeechPart): CategoryValues =
-//        syntaxRelationSolver.first { it.first.match(syntaxRelation, speechPart) }
-//            .second
-        syntaxRelationSolver.firstOrNull { it.first.match(syntaxRelation, speechPart) }
+        syntaxRelationSolver.firstOrNull { (matcher) -> matcher.match(syntaxRelation, speechPart) }
             ?.second
             ?: throw LanguageException("No handler for syntax relation ${syntaxRelation.name}")
 
@@ -155,27 +156,26 @@ data class SyntaxLogic(
                 .joinToString("\n")
     }
         |
+        |Verb governance:
         |${
-        verbCasesSolver.map { (context, categories) ->
+        verbArgumentSolver.map { (context, objectType) ->
             listOf(
-                "${context.first}, ",
-                "${context.second} ",
-                " used cases are: ",
-                categories.joinToString(", ")
+                "${context.first} ",
+                "treats ${context.second} ",
+                "as ",
+                objectType.toString()
             )
         }
             .lineUpAll()
             .joinToString("\n")
     }
         |
-        |Verb governance:
         |${
-        verbArgumentSolver.map { (context, objectType) ->
+        verbCasesSolver.map { (context, categories) ->
             listOf(
-                "${context.first} ",
-                "governs ${context.second} ",
-                "as ",
-                objectType.toString()
+                "$context ",
+                " used cases are: ",
+                categories.joinToString(", ")
             )
         }
             .lineUpAll()

@@ -21,6 +21,7 @@ import io.tashtabash.lang.language.syntax.context.ContextValue.TypeContext.Gener
 import io.tashtabash.lang.language.syntax.context.Priority.Explicit
 import io.tashtabash.lang.language.syntax.context.Priority.Implicit
 import io.tashtabash.lang.language.syntax.matcher.AllMatcher
+import io.tashtabash.lang.language.syntax.matcher.UniversalMatcher
 import io.tashtabash.lang.language.syntax.rule
 import io.tashtabash.lang.language.util.*
 import io.tashtabash.random.singleton.RandomSingleton
@@ -68,10 +69,7 @@ internal class PredicatePossessionDescriptionTest {
                 VerbFormResolver(
                     rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
                 ),
-                verbCasesSolver = mapOf(
-                    Verb.toDefault() to SyntaxRelation.Agent to listOf(),
-                    Verb.toDefault() to SyntaxRelation.Patient to listOf()
-                ),
+                verbCasesSolver = listOf(UniversalMatcher to listOf()),
             ),
             predicatePossessionConstruction = HaveVerb
         )
@@ -152,8 +150,7 @@ internal class PredicatePossessionDescriptionTest {
                 VerbFormResolver(
                     rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
                 ),
-                verbCasesSolver = mapOf(
-                    Verb.toIntransitive() to SyntaxRelation.Argument to listOf(CaseValue.Absolutive),
+                verbCasesSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive),
                 ),
                 syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Location) to listOf(CaseValue.Locative))
             ),
@@ -242,8 +239,7 @@ internal class PredicatePossessionDescriptionTest {
                 VerbFormResolver(
                     rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
                 ),
-                verbCasesSolver = mapOf(
-                    Verb.toIntransitive() to SyntaxRelation.Argument to listOf(CaseValue.Absolutive),
+                verbCasesSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive),
                 ),
                 syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Addressee) to listOf(CaseValue.Dative))
             ),
@@ -332,8 +328,7 @@ internal class PredicatePossessionDescriptionTest {
                 VerbFormResolver(
                     rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
                 ),
-                verbCasesSolver = mapOf(
-                    Verb.toIntransitive() to SyntaxRelation.Argument to listOf(CaseValue.Absolutive),
+                verbCasesSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive),
                 ),
                 syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Possessor) to listOf(CaseValue.Genitive))
             ),
@@ -422,8 +417,7 @@ internal class PredicatePossessionDescriptionTest {
                 VerbFormResolver(
                     rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
                 ),
-                verbCasesSolver = mapOf(
-                    Verb.toIntransitive() to SyntaxRelation.Argument to listOf(CaseValue.Absolutive),
+                verbCasesSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive),
                 ),
                 syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Topic) to listOf(CaseValue.Topic))
             ),
@@ -520,8 +514,7 @@ internal class PredicatePossessionDescriptionTest {
                 VerbFormResolver(
                     rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
                 ),
-                verbCasesSolver = mapOf(
-                    Verb.toIntransitive() to SyntaxRelation.Argument to listOf(CaseValue.Absolutive),
+                verbCasesSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive),
                 ),
                 syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Addressee) to listOf(CaseValue.Dative)),
                 verbConstructions = VerbFormResolver(

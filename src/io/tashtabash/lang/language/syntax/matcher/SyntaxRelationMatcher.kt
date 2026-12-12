@@ -7,17 +7,23 @@ import io.tashtabash.lang.language.syntax.SyntaxRelation
 interface SyntaxRelationMatcher {
     fun match(syntaxRelation: SyntaxRelation, speechPart: TypedSpeechPart): Boolean
 
-    fun isWider(matcher: SyntaxRelationMatcher): Boolean
+    fun isWider(other: SyntaxRelationMatcher): Boolean
 }
 
-data class AllMatcher(
-    val targetSyntaxRelation: SyntaxRelation,
-): SyntaxRelationMatcher {
+object UniversalMatcher : SyntaxRelationMatcher {
+    override fun match(syntaxRelation: SyntaxRelation, speechPart: TypedSpeechPart): Boolean =
+        true
+
+    override fun isWider(other: SyntaxRelationMatcher): Boolean =
+        true
+}
+
+data class AllMatcher(val targetSyntaxRelation: SyntaxRelation): SyntaxRelationMatcher {
     override fun match(syntaxRelation: SyntaxRelation, speechPart: TypedSpeechPart): Boolean =
         targetSyntaxRelation == syntaxRelation
 
-    override fun isWider(matcher: SyntaxRelationMatcher): Boolean =
-        matcher is TypedSpeechPartMatcher && targetSyntaxRelation == matcher.targetSyntaxRelation
+    override fun isWider(other: SyntaxRelationMatcher): Boolean =
+        other is TypedSpeechPartMatcher && targetSyntaxRelation == other.targetSyntaxRelation
 
     override fun toString() =
         "$targetSyntaxRelation"
@@ -30,7 +36,7 @@ data class TypedSpeechPartMatcher(
     override fun match(syntaxRelation: SyntaxRelation, speechPart: TypedSpeechPart): Boolean =
         targetSyntaxRelation == syntaxRelation && speechPart == targetSpeechPart
 
-    override fun isWider(matcher: SyntaxRelationMatcher): Boolean =
+    override fun isWider(other: SyntaxRelationMatcher): Boolean =
         false
 
     override fun toString() =
