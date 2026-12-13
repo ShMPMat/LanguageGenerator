@@ -122,5 +122,5 @@ internal fun SyntaxNode.addThirdPerson(): SyntaxNode {
 private fun SyntaxNode.addRelevantCases(syntaxLogic: SyntaxLogic, verb: SyntaxNode, relation: SyntaxRelation) {
     val verbSpeechPart = verb.word.semanticsCore.speechPart
 
-    categoryValues += syntaxLogic.resolveVerbCase(verbSpeechPart, relation)
+    categoryValues += syntaxLogic.resolveVerbCase(verbSpeechPart, relation, word.semanticsCore.speechPart)
 }

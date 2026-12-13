@@ -79,20 +79,24 @@ class TransformerGenerator(
 
         return listOfNotNull(
             // Create a rule only for simple governance systems where all nominals get the same case
-            syntaxLogic.resolveVerbCase(Verb.toDefault(), Agent).contains(CaseValue.Nominative) thenTake {
-                of(Verb) + Agent.matches(of(affectedNominals)) then {
-                    transform(Agent) {
-                        remove(caseName, adpositionName) + add(Topic) + add(SyntaxNodeTag.Topic)
-                    }
-                }
-            },
-            syntaxLogic.resolveVerbCase(Verb.toDefault(), Patient).contains(CaseValue.Absolutive) thenTake {
-                of(Verb) + Patient.matches(of(affectedNominals)) then {
-                    transform(Patient) {
-                        remove(caseName, adpositionName) + add(Topic) + add(SyntaxNodeTag.Topic)
-                    }
-                }
-            },
+            affectedNominals
+                .all { syntaxLogic.resolveVerbCase(Verb.toDefault(), Agent, it).contains(CaseValue.Nominative) }
+                    thenTake {
+                        of(Verb) + Agent.matches(of(affectedNominals)) then {
+                            transform(Agent) {
+                                remove(caseName, adpositionName) + add(Topic) + add(SyntaxNodeTag.Topic)
+                            }
+                        }
+                    },
+            affectedNominals
+                .all { syntaxLogic.resolveVerbCase(Verb.toDefault(), Patient, it).contains(CaseValue.Absolutive) }
+                    thenTake {
+                        of(Verb) + Patient.matches(of(affectedNominals)) then {
+                            transform(Patient) {
+                                remove(caseName, adpositionName) + add(Topic) + add(SyntaxNodeTag.Topic)
+                            }
+                        }
+                    },
             of(Verb) + Argument.matches(of(affectedNominals)) then {
                 transform(Argument) {
                     remove(caseName, adpositionName) + add(Topic) + add(SyntaxNodeTag.Topic)
@@ -145,8 +149,9 @@ class TransformerGenerator(
                 val roleAgreementCategories = verbalCategories
                     .filter { it.source is CategorySource.Agreement && relation in it.source.relation }
                 val unrepresentedCategoriesNumber = pronounCategories.size - roleAgreementCategories.size
-                // .1 at 0, .9 at +Inf; the more categories are lost with the drop, the less is the probability
-                val dropProb = .1 + .8 / (1.0 + unrepresentedCategoriesNumber)
+                // .95 at 0, .01 at +Inf; the more categories are lost with the drop, the less is the probability
+                // Yes, even patients w/o any categories on the verb can be dropped
+                val dropProb = .01 + .94 / (1.0 + unrepresentedCategoriesNumber * unrepresentedCategoriesNumber)
 
                 dropProb.chanceOf {
                     transformers += of(verbParadigm.speechPart) + relation.matches(of(PersonalPronoun)) then {

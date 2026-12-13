@@ -27,6 +27,7 @@ import io.tashtabash.lang.language.syntax.clause.description.ObjectType
 import io.tashtabash.lang.language.syntax.context.ContextValue.TimeContext
 import io.tashtabash.lang.language.syntax.context.ContextValue.TypeContext
 import io.tashtabash.lang.language.syntax.matcher.AllMatcher
+import io.tashtabash.lang.language.syntax.matcher.GovernedTypedSpeechPartMatcher
 import io.tashtabash.lang.language.syntax.matcher.SyntaxRelationMatcher
 import io.tashtabash.lang.language.syntax.matcher.TypedSpeechPartMatcher
 import io.tashtabash.lang.language.syntax.matcher.UniversalMatcher
@@ -285,17 +286,25 @@ class SyntaxLogicGenerator(
 
     private fun generateVerbCaseSolver(): List<Pair<SyntaxRelationMatcher, CategoryValues>> {
         val result: MutableList<Pair<SyntaxRelationMatcher, CategoryValues>> = mutableListOf()
-        //TODO handle split
         val cases = changeParadigm[caseName].actualValues
 
-        if (CaseValue.Nominative in cases && CaseValue.Accusative in cases) {
+        if (CaseValue.Ergative in cases) {
+            val defaultCase = cases.first { it in listOf(CaseValue.Absolutive, CaseValue.Nominative) }
+            .05.chanceOf {
+                // Use Acc if present
+                val patientCase = cases.first { it in listOf(CaseValue.Accusative, CaseValue.Ergative) }
+                result += GovernedTypedSpeechPartMatcher(SyntaxRelation.Agent, PersonalPronoun.toDefault()) to
+                        listOf(defaultCase)
+                result += GovernedTypedSpeechPartMatcher(SyntaxRelation.Patient, PersonalPronoun.toDefault()) to
+                        listOf(patientCase)
+            }
+            result += AllMatcher(SyntaxRelation.Agent) to listOf(CaseValue.Ergative)
+            result += AllMatcher(SyntaxRelation.Patient) to listOf(defaultCase)
+            result += AllMatcher(SyntaxRelation.Argument) to listOf(defaultCase)
+        } else if (CaseValue.Nominative in cases && CaseValue.Accusative in cases) {
             result += AllMatcher(SyntaxRelation.Agent) to listOf(CaseValue.Nominative)
             result += AllMatcher(SyntaxRelation.Patient) to listOf(CaseValue.Accusative)
             result += AllMatcher(SyntaxRelation.Argument) to listOf(CaseValue.Nominative)
-        } else if (CaseValue.Ergative in cases && CaseValue.Absolutive in cases) {
-            result += AllMatcher(SyntaxRelation.Agent) to listOf(CaseValue.Ergative)
-            result += AllMatcher(SyntaxRelation.Patient) to listOf(CaseValue.Absolutive)
-            result += AllMatcher(SyntaxRelation.Argument) to listOf(CaseValue.Absolutive)
         } else
             result += UniversalMatcher to listOf()
 

@@ -85,8 +85,13 @@ data class SyntaxLogic(
         }
     }
 
-    fun resolveVerbCase(verbType: TypedSpeechPart, syntaxRelation: SyntaxRelation): CategoryValues =
-        verbCasesSolver.firstOrNull { (matcher) -> matcher.match(MatchPayload(syntaxRelation, verbType)) }
+    fun resolveVerbCase(
+        verbType: TypedSpeechPart,
+        syntaxRelation: SyntaxRelation,
+        governedSpeechPart: TypedSpeechPart
+    ): CategoryValues =
+        verbCasesSolver
+            .firstOrNull { (matcher) -> matcher.match(MatchPayload(syntaxRelation, verbType, governedSpeechPart)) }
             ?.second
             ?: throw LanguageException("No handler for syntax relation ${syntaxRelation.name}")
 

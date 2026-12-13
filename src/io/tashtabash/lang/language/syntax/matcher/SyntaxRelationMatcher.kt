@@ -10,7 +10,11 @@ interface SyntaxRelationMatcher {
     fun isWider(other: SyntaxRelationMatcher): Boolean
 }
 
-data class MatchPayload(val syntaxRelation: SyntaxRelation, val speechPart: TypedSpeechPart)
+data class MatchPayload(
+    val syntaxRelation: SyntaxRelation,
+    val speechPart: TypedSpeechPart,
+    val governedSpeechPart: TypedSpeechPart? = null
+)
 
 object UniversalMatcher : SyntaxRelationMatcher {
     override fun match(payload: MatchPayload): Boolean =
@@ -26,6 +30,7 @@ data class AllMatcher(val targetSyntaxRelation: SyntaxRelation): SyntaxRelationM
 
     override fun isWider(other: SyntaxRelationMatcher): Boolean =
         other is TypedSpeechPartMatcher && targetSyntaxRelation == other.targetSyntaxRelation
+                || other is GovernedTypedSpeechPartMatcher && targetSyntaxRelation == other.targetSyntaxRelation
 
     override fun toString() =
         "$targetSyntaxRelation"
@@ -43,4 +48,18 @@ data class TypedSpeechPartMatcher(
 
     override fun toString() =
         "$targetSpeechPart, $targetSyntaxRelation"
+}
+
+data class GovernedTypedSpeechPartMatcher(
+    val targetSyntaxRelation: SyntaxRelation,
+    val governedSpeechPart: TypedSpeechPart
+): SyntaxRelationMatcher {
+    override fun match(payload: MatchPayload): Boolean =
+        targetSyntaxRelation == payload.syntaxRelation && payload.governedSpeechPart == governedSpeechPart
+
+    override fun isWider(other: SyntaxRelationMatcher): Boolean =
+        false
+
+    override fun toString() =
+        "Governs $governedSpeechPart, $targetSyntaxRelation"
 }

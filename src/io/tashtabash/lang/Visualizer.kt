@@ -81,6 +81,7 @@ class Visualizer(val language: Language) {
             listOf(PossessorDescription(i))
         )
         val home = NominalDescription("home", ActorComplimentValue(1))
+        val river = NominalDescription("river", ActorComplimentValue(1))
         val firstSeeVerb = VerbDescription("see", mapOf(Experiencer to mothers, Stimulus to time))
         val secondSeeVerb = VerbDescription("see", mapOf(Experiencer to fathers, Stimulus to time))
         val thirdSeeVerb = VerbDescription("see", mapOf(Experiencer to i, Stimulus to time))
@@ -98,7 +99,9 @@ class Visualizer(val language: Language) {
             "build",
             mapOf(Agent to we, Patient to home, Instrument to these, Benefactor to fathers)
         )
-        val goHomeVerb = VerbDescription("go", mapOf(Argument to we, Destination to home))
+        val allNounBuildVerb = VerbDescription("build", mapOf(Agent to fathers, Patient to home))
+        val allPronounBuildVerb = VerbDescription("build", mapOf(Agent to i, Patient to we))
+        val goHomeVerb = VerbDescription("go", mapOf(Argument to we, Destination to home, Source to river))
 
         val testSentencesMain = listOf(
             VerbMainClauseDescription(sleepVerb),
@@ -112,7 +115,9 @@ class Visualizer(val language: Language) {
             VerbMainClauseDescription(buildVerb),
             VerbMainClauseDescription(benBuildVerb),
             VerbMainClauseDescription(nounBenBuildVerb),
-            VerbMainClauseDescription(goHomeVerb)
+            VerbMainClauseDescription(allNounBuildVerb),
+            VerbMainClauseDescription(allPronounBuildVerb),
+            VerbMainClauseDescription(goHomeVerb),
         )
         val testSentencesConstructions = listOf(
             CopulaMainClauseDescription(CopulaDescription(mothers, time)),
@@ -156,7 +161,9 @@ class Visualizer(val language: Language) {
                 "It was with these hands that I built a house",
                 "It was with these that we built a house for you two",
                 "It was with these that we built a house for new high fathers",
-                "We went home",
+                "New high fathers built a house",
+                "I built us",
+                "We went home from a river",
             ).zip(testSentencesMain),
             indicativeContext,
             "Long Gone Past"
@@ -174,7 +181,9 @@ class Visualizer(val language: Language) {
                 "Will I build a house with these hands?",
                 "Will we build a house with these for you two?",
                 "Will we build a house with these for new high fathers?",
-                "Will we go home?",
+                "Will new high fathers build a house?",
+                "Will I build us?",
+                "Will we go home from a river?",
             ).zip(testSentencesMain),
             questionContext,
             "General question"
@@ -192,7 +201,9 @@ class Visualizer(val language: Language) {
                 "I don't build a house with these hands",
                 "We don't build a house with these for you two",
                 "We don't build a house with these for new high fathers",
-                "We don't go home",
+                "New high fathers don't build a house",
+                "I don't build us",
+                "We don't go home from a river",
             ).zip(testSentencesMain),
             negationContext,
             "Negative (regular)"
@@ -210,7 +221,9 @@ class Visualizer(val language: Language) {
                 "I will be able to build a house with these hands",
                 "We will be able to build a house with these for you two",
                 "We will be able to build a house with these for new high fathers",
-                "We will be able to go home",
+                "New high fathers will be able to build a house",
+                "I will be able to build us",
+                "We will be able to go home from a river",
             ).zip(testSentencesMain),
             potentialContext,
             "Potential"
@@ -228,7 +241,9 @@ class Visualizer(val language: Language) {
                 "Am I not building a house with these hands?",
                 "Aren't we building a house with these for you two?",
                 "Aren't we building a house with these for new high fathers?",
-                "Aren't we going home?",
+                "Aren't new high fathers building a house?",
+                "Am I not building us?",
+                "Aren't we going home from a river?",
             ).zip(testSentencesMain),
             negationQuestionContext,
             "Negative question (present)"
@@ -290,7 +305,9 @@ class Visualizer(val language: Language) {
                 "I'm building a house with these hands",
                 "We are building a house for you two with these",
                 "We are building a house for new high fathers with these",
-                "We are going home",
+                "New high fathers are building a house",
+                "I'm building us",
+                "We are going home from a river",
             ).zip(testSentencesMain),
             DescriptionContext(Present to Implicit),
             "Present"
