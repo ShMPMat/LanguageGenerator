@@ -14,6 +14,7 @@ enum class SyntaxRelation(val shortName: String) {
     Addressee("ADRSEE"),
     Location("LOCATION"),
     Destination("DESTINATION"),
+    Source("Source"),
     Benefactor("BENEFACTOR"),
     Manner("MANNER"), // Used for Adverbs
 

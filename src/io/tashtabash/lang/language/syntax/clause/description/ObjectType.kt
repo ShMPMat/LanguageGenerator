@@ -27,6 +27,7 @@ enum class AdjunctType(val caseValue: CaseValue, override val relation: SyntaxRe
     Addressee(CaseValue.Dative, SyntaxRelation.Addressee),
     Location(CaseValue.Locative, SyntaxRelation.Location),
     Destination(CaseValue.Lative, SyntaxRelation.Destination),
+    Source(CaseValue.Ablative, SyntaxRelation.Source),
     Topic(CaseValue.Topic, SyntaxRelation.Topic),// Is an adjunct in order to allow putting it in inside the verb clause
     Benefactor(CaseValue.Benefactive, SyntaxRelation.Benefactor);
 

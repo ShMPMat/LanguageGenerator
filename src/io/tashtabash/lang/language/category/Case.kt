@@ -182,6 +182,7 @@ sealed class CaseValue(meaning: Meaning, alias: String) : AbstractCategoryValue(
 
     object Locative : CaseValue("(locative case ind)", "LOC")
     object Lative : CaseValue("(lative case ind)", "LAT")
+    object Ablative  : CaseValue("(ablative case ind)", "ABL")
 }
 
 val coreCases = listOf(Nominative, Accusative, Ergative, Absolutive)
