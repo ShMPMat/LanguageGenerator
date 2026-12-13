@@ -31,7 +31,7 @@ data class SyntaxLogic(
     private val verbArgumentSolver: Map<Pair<TypedSpeechPart, ObjectType>, SyntaxRelation> = mapOf(),
     // Maps Clause-level syntactic relations to specific category values (cases/adpositions)
     val verbCasesSolver: List<Pair<SyntaxRelationMatcher, CategoryValues>> = listOf(),
-    val copulaCaseSolver: Map<Pair<Pair<CopulaConstruction, SyntaxRelation>, TypedSpeechPart>, CategoryValues> = mapOf(),
+    val copulaCaseSolver: Map<Pair<Pair<TypedSpeechPart, SyntaxRelation>, TypedSpeechPart>, CategoryValues> = mapOf(),
     val syntaxRelationSolver: List<Pair<SyntaxRelationMatcher, CategoryValues>> = listOf(),
     private val numberCategorySolver: NumberCategorySolver? = null,
     private val nounClassCategorySolver: Map<NounClassValue, NounClassValue>? = null,
@@ -96,16 +96,16 @@ data class SyntaxLogic(
             ?: throw LanguageException("No handler for syntax relation ${syntaxRelation.name}")
 
     fun resolveCopulaCase(
-        copulaType: CopulaConstruction,
+        copulaSpeechPart: TypedSpeechPart,
         syntaxRelation: SyntaxRelation,
         speechPart: TypedSpeechPart
     ): CategoryValues =
-        copulaCaseSolver.getValue(copulaType to syntaxRelation to speechPart)
+        copulaCaseSolver.getValue(copulaSpeechPart to syntaxRelation to speechPart)
 
     fun resolveSyntaxRelationToCase(syntaxRelation: SyntaxRelation, speechPart: TypedSpeechPart): CategoryValues =
         syntaxRelationSolver.firstOrNull { (matcher) -> matcher.match(MatchPayload(syntaxRelation, speechPart)) }
             ?.second
-            ?: throw LanguageException("No handler for syntax relation ${syntaxRelation.name}")
+            ?: throw LanguageException("No handler for syntax relation ${syntaxRelation.name} $speechPart")
 
     fun resolveVerbForm(language: Language, verbType: TypedSpeechPart, context: DescriptionContext): List<SourcedCategoryValue> =
         resolveTime(language, verbType, context) +
@@ -188,6 +188,21 @@ data class SyntaxLogic(
             .joinToString("\n")
     }
         |
+        |Copula governance:
+        |
+        |${
+        copulaCaseSolver.map { (context, categories) ->
+            listOf(
+                "For ${context.first.first}, ",
+                "${context.first.second}, ",
+                "${context.second} ",
+                " the following cases are used: " + categories.joinToString(", ")
+            )
+        }
+            .lineUpAll()
+            .joinToString("\n")
+    }
+        |
         |${
         numberCategorySolver?.amountMap?.map { (number, range) ->
             listOf("$number ", "is used for amounts $range")
@@ -210,19 +225,6 @@ data class SyntaxLogic(
         |${
         deixisDefinitenessCategorySolver.map { (g1, g2) ->
             listOf("${g1.first}, ", "${g1.second} ", " is expressed as $g2")
-        }
-            .lineUpAll()
-            .joinToString("\n")
-    }
-        |
-        |${
-        copulaCaseSolver.map { (context, categories) ->
-            listOf(
-                "For ${context.first.first}, ",
-                "${context.first.second}, ",
-                "${context.second} ",
-                " the following cases are used: " + categories.joinToString(", ")
-            )
         }
             .lineUpAll()
             .joinToString("\n")

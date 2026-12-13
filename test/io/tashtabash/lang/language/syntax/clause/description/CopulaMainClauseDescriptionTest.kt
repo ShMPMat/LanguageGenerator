@@ -35,8 +35,8 @@ internal class CopulaDescriptionTest {
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
                 copulaCaseSolver = mapOf(
-                    CopulaConstruction.None to SyntaxRelation.Agent to Noun.toDefault() to listOf(),
-                    CopulaConstruction.None to SyntaxRelation.SubjectCompliment to Noun.toDefault() to listOf()
+                    CopulaConstruction.None.copulaSpeechPart to SyntaxRelation.Agent to Noun.toDefault() to listOf(),
+                    CopulaConstruction.None.copulaSpeechPart to SyntaxRelation.SubjectCompliment to Noun.toDefault() to listOf()
                 )
             ),
             copulaOrder = mapOf(

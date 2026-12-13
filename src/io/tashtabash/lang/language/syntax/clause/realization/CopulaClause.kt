@@ -4,6 +4,7 @@ import io.tashtabash.lang.language.Language
 import io.tashtabash.lang.language.category.paradigm.SourcedCategoryValues
 import io.tashtabash.lang.language.lexis.SpeechPart
 import io.tashtabash.lang.language.lexis.Word
+import io.tashtabash.lang.language.lexis.toDefault
 import io.tashtabash.lang.language.syntax.SyntaxException
 import io.tashtabash.lang.language.syntax.SyntaxRelation.*
 import io.tashtabash.lang.language.syntax.arranger.PassingSingletonArranger
@@ -28,21 +29,21 @@ class VerbalCopulaClause(
     }
 
     override fun toNode(language: Language, random: Random): SyntaxNode {
-        val node = copula.toNode(Predicate, additionalCategories.map { it.categoryValue }, UndefinedArranger)
         val obj = complement.toNode(language, random).addThirdPerson().apply {
             categoryValues += language.changeParadigm.syntaxLogic.resolveCopulaCase(
-                CopulaConstruction.Verb,
+                copula.semanticsCore.speechPart,
                 Agent,
                 word.semanticsCore.speechPart
             )
         }
         val subj = subject.toNode(language, random).addThirdPerson().apply {
             categoryValues += language.changeParadigm.syntaxLogic.resolveCopulaCase(
-                CopulaConstruction.Verb,
+                copula.semanticsCore.speechPart,
                 SubjectCompliment,
                 word.semanticsCore.speechPart
             )
         }
+        val node = copula.toNode(Predicate, additionalCategories.map { it.categoryValue }, UndefinedArranger)
 
         node.setRelationChild(Agent, subj)
         node.setRelationChild(Patient, obj)
@@ -65,24 +66,24 @@ class ParticleCopulaClause(
     override fun toNode(language: Language, random: Random): SyntaxNode {
         val obj = complement.toNode(language, random).addThirdPerson().apply {
             categoryValues += language.changeParadigm.syntaxLogic.resolveCopulaCase(
-                CopulaConstruction.Particle,
+                copula.semanticsCore.speechPart,
                 Agent,
                 word.semanticsCore.speechPart
             )
         }
         val subj = subject.toNode(language, random).addThirdPerson().apply {
             categoryValues += language.changeParadigm.syntaxLogic.resolveCopulaCase(
-                CopulaConstruction.Particle,
+                copula.semanticsCore.speechPart,
                 SubjectCompliment,
                 word.semanticsCore.speechPart
             )
         }
-        val particle = copula.toNode(CopulaParticle, listOf(), PassingSingletonArranger)
+        val node = copula.toNode(CopulaParticle, listOf(), PassingSingletonArranger)
 
-        particle.setRelationChild(Agent, subj)
-        particle.setRelationChild(SubjectCompliment, obj)
+        node.setRelationChild(Agent, subj)
+        node.setRelationChild(SubjectCompliment, obj)
 
-        return particle
+        return node
     }
 }
 
@@ -91,14 +92,14 @@ class NullCopulaClause(val subject: NominalClause, val complement: NominalClause
     override fun toNode(language: Language, random: Random): SyntaxNode {
         val obj = complement.toNode(language, random).addThirdPerson().apply {
             categoryValues += language.changeParadigm.syntaxLogic.resolveCopulaCase(
-                CopulaConstruction.None,
+                SpeechPart.Noun.toDefault(), // Doesn't make a lot of sense other than it's 2 nominals in adposition
                 SubjectCompliment,
                 word.semanticsCore.speechPart
             )
         }
         val subj = subject.toNode(language, random).addThirdPerson().apply {
             categoryValues += language.changeParadigm.syntaxLogic.resolveCopulaCase(
-                CopulaConstruction.None,
+                SpeechPart.Noun.toDefault(),
                 Agent,
                 word.semanticsCore.speechPart
             )

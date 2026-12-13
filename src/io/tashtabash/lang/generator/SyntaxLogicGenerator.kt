@@ -74,15 +74,15 @@ class SyntaxLogicGenerator(
         } to wordOrder
     }
 
-    private fun generateCopulaCaseSolver(): Map<Pair<Pair<CopulaConstruction, SyntaxRelation>, TypedSpeechPart>, CategoryValues> {
-        val copulaCaseSolver: MutableMap<Pair<Pair<CopulaConstruction, SyntaxRelation>, TypedSpeechPart>, CategoryValues> =
+    private fun generateCopulaCaseSolver(): MutableMap<Pair<Pair<TypedSpeechPart, SyntaxRelation>, TypedSpeechPart>, CategoryValues> {
+        val copulaCaseSolver: MutableMap<Pair<Pair<TypedSpeechPart, SyntaxRelation>, TypedSpeechPart>, CategoryValues> =
             mutableMapOf()
 
         val copulas = syntaxParadigm.copula.copula.map { it.value }
 
         for (speechPartParadigm in changeParadigm.nominalParadigms)
             for (copula in copulas) {
-                copulaCaseSolver[copula to SyntaxRelation.Agent to speechPartParadigm.speechPart] = listOf(
+                copulaCaseSolver[copula.copulaSpeechPart to SyntaxRelation.Agent to speechPartParadigm.speechPart] = listOf(
                     CaseValue.Nominative.withProb(.9),
                     CaseValue.Absolutive.withProb(.9),
                     CaseValue.Ergative.withProb(.1),
@@ -93,7 +93,7 @@ class SyntaxLogicGenerator(
                     ?.let { listOf(it) }
                     ?: emptyList()
 
-                copulaCaseSolver[copula to SyntaxRelation.SubjectCompliment to speechPartParadigm.speechPart] = listOf(
+                copulaCaseSolver[copula.copulaSpeechPart to SyntaxRelation.SubjectCompliment to speechPartParadigm.speechPart] = listOf(
                     CaseValue.Nominative.withProb(.5),
                     CaseValue.Absolutive.withProb(.5),
                     CaseValue.Ergative.withProb(.5),
