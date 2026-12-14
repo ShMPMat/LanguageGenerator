@@ -10,7 +10,6 @@ import io.tashtabash.lang.language.category.value.CategoryValue
 import io.tashtabash.lang.language.category.value.CategoryValues
 import io.tashtabash.lang.language.lexis.SpeechPart
 import io.tashtabash.lang.language.lexis.TypedSpeechPart
-import io.tashtabash.lang.language.syntax.clause.construction.CopulaConstruction
 import io.tashtabash.lang.language.syntax.clause.construction.VerbConstruction
 import io.tashtabash.lang.language.syntax.clause.description.ObjectType
 import io.tashtabash.lang.language.syntax.clause.syntax.SyntaxNode
@@ -31,7 +30,7 @@ data class SyntaxLogic(
     private val verbArgumentSolver: Map<Pair<TypedSpeechPart, ObjectType>, SyntaxRelation> = mapOf(),
     // Maps Clause-level syntactic relations to specific category values (cases/adpositions)
     val verbCasesSolver: List<Pair<SyntaxRelationMatcher, CategoryValues>> = listOf(),
-    val copulaCaseSolver: Map<Pair<Pair<TypedSpeechPart, SyntaxRelation>, TypedSpeechPart>, CategoryValues> = mapOf(),
+    val copulaCaseSolver: List<Pair<SyntaxRelationMatcher, CategoryValues>> = listOf(),
     val syntaxRelationSolver: List<Pair<SyntaxRelationMatcher, CategoryValues>> = listOf(),
     private val numberCategorySolver: NumberCategorySolver? = null,
     private val nounClassCategorySolver: Map<NounClassValue, NounClassValue>? = null,
@@ -91,7 +90,7 @@ data class SyntaxLogic(
         governedSpeechPart: TypedSpeechPart
     ): CategoryValues =
         verbCasesSolver
-            .firstOrNull { (matcher) -> matcher.match(MatchPayload(syntaxRelation, verbType, governedSpeechPart)) }
+            .firstOrNull { (m) -> m.match(MatchPayload(syntaxRelation, verbType, governedSpeechPart)) }
             ?.second
             ?: throw LanguageException("No handler for syntax relation ${syntaxRelation.name}")
 
@@ -100,10 +99,12 @@ data class SyntaxLogic(
         syntaxRelation: SyntaxRelation,
         speechPart: TypedSpeechPart
     ): CategoryValues =
-        copulaCaseSolver.getValue(copulaSpeechPart to syntaxRelation to speechPart)
+        copulaCaseSolver.firstOrNull { (m) -> m.match(MatchPayload(syntaxRelation, copulaSpeechPart, speechPart)) }
+            ?.second
+            ?: throw LanguageException("No handler for syntax relation ${syntaxRelation.name} $speechPart")
 
     fun resolveSyntaxRelationToCase(syntaxRelation: SyntaxRelation, speechPart: TypedSpeechPart): CategoryValues =
-        syntaxRelationSolver.firstOrNull { (matcher) -> matcher.match(MatchPayload(syntaxRelation, speechPart)) }
+        syntaxRelationSolver.firstOrNull { (m) -> m.match(MatchPayload(syntaxRelation, speechPart)) }
             ?.second
             ?: throw LanguageException("No handler for syntax relation ${syntaxRelation.name} $speechPart")
 
@@ -193,9 +194,7 @@ data class SyntaxLogic(
         |${
         copulaCaseSolver.map { (context, categories) ->
             listOf(
-                "For ${context.first.first}, ",
-                "${context.first.second}, ",
-                "${context.second} ",
+                "For $context ",
                 " the following cases are used: " + categories.joinToString(", ")
             )
         }

@@ -10,6 +10,7 @@ import io.tashtabash.lang.language.syntax.context.DescriptionContext
 import io.tashtabash.lang.language.syntax.context.ContextValue
 import io.tashtabash.lang.language.syntax.context.ContextValue.TimeContext.Past
 import io.tashtabash.lang.language.syntax.context.Priority.Implicit
+import io.tashtabash.lang.language.syntax.matcher.UniversalMatcher
 import io.tashtabash.lang.language.util.*
 import io.tashtabash.lang.utils.MapWithDefault
 import io.tashtabash.random.singleton.RandomSingleton
@@ -34,10 +35,7 @@ internal class CopulaDescriptionTest {
             ),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                copulaCaseSolver = mapOf(
-                    CopulaConstruction.None.copulaSpeechPart to SyntaxRelation.Agent to Noun.toDefault() to listOf(),
-                    CopulaConstruction.None.copulaSpeechPart to SyntaxRelation.SubjectCompliment to Noun.toDefault() to listOf()
-                )
+                copulaCaseSolver = listOf(UniversalMatcher to listOf())
             ),
             copulaOrder = mapOf(
                 CopulaConstruction.None to MapWithDefault(

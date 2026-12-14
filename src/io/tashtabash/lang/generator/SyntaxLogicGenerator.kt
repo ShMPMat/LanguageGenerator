@@ -6,6 +6,7 @@ import io.tashtabash.lang.generator.util.GeneratorException
 import io.tashtabash.lang.language.category.value.CategoryValue
 import io.tashtabash.lang.language.category.value.CategoryValues
 import io.tashtabash.lang.language.category.*
+import io.tashtabash.lang.language.category.CaseValue.*
 import io.tashtabash.lang.language.category.DeixisValue.*
 import io.tashtabash.lang.language.category.NounClassValue.*
 import io.tashtabash.lang.language.category.Number
@@ -19,7 +20,6 @@ import io.tashtabash.lang.language.syntax.*
 import io.tashtabash.lang.language.syntax.clause.construction.AddAdverb
 import io.tashtabash.lang.language.syntax.clause.construction.AddParticle
 import io.tashtabash.lang.language.syntax.clause.construction.Auxiliary
-import io.tashtabash.lang.language.syntax.clause.construction.CopulaConstruction
 import io.tashtabash.lang.language.syntax.clause.construction.SerialAuxiliary
 import io.tashtabash.lang.language.syntax.clause.construction.VerbConstruction
 import io.tashtabash.lang.language.syntax.clause.description.AdjunctType
@@ -27,6 +27,7 @@ import io.tashtabash.lang.language.syntax.clause.description.ObjectType
 import io.tashtabash.lang.language.syntax.context.ContextValue.TimeContext
 import io.tashtabash.lang.language.syntax.context.ContextValue.TypeContext
 import io.tashtabash.lang.language.syntax.matcher.AllMatcher
+import io.tashtabash.lang.language.syntax.matcher.DoubleTypedSpeechPartMatcher
 import io.tashtabash.lang.language.syntax.matcher.GovernedTypedSpeechPartMatcher
 import io.tashtabash.lang.language.syntax.matcher.SyntaxRelationMatcher
 import io.tashtabash.lang.language.syntax.matcher.TypedSpeechPartMatcher
@@ -74,39 +75,41 @@ class SyntaxLogicGenerator(
         } to wordOrder
     }
 
-    private fun generateCopulaCaseSolver(): MutableMap<Pair<Pair<TypedSpeechPart, SyntaxRelation>, TypedSpeechPart>, CategoryValues> {
-        val copulaCaseSolver: MutableMap<Pair<Pair<TypedSpeechPart, SyntaxRelation>, TypedSpeechPart>, CategoryValues> =
-            mutableMapOf()
+    private fun generateCopulaCaseSolver(): MutableList<Pair<SyntaxRelationMatcher, CategoryValues>> {
+        val copulaCaseSolver: MutableList<Pair<SyntaxRelationMatcher, CategoryValues>> = mutableListOf()
 
         val copulas = syntaxParadigm.copula.copula.map { it.value }
 
         for (speechPartParadigm in changeParadigm.nominalParadigms)
             for (copula in copulas) {
-                copulaCaseSolver[copula.copulaSpeechPart to SyntaxRelation.Agent to speechPartParadigm.speechPart] = listOf(
-                    CaseValue.Nominative.withProb(.9),
-                    CaseValue.Absolutive.withProb(.9),
-                    CaseValue.Ergative.withProb(.1),
-                    CaseValue.Accusative.withProb(.1)
+                copulaCaseSolver += DoubleTypedSpeechPartMatcher(
+                    SyntaxRelation.Agent,
+                    copula.copulaSpeechPart,
+                    speechPartParadigm.speechPart
+                ) to chooseValues(
+                    listOf(Nominative.withProb(.9), Absolutive.withProb(.9), Ergative.withProb(.1), Accusative.withProb(.1))
+                        .filter { it.value in speechPartParadigm.getCategoryValues(caseName) }
                 )
-                    .filter { it.value in speechPartParadigm.getCategoryValues(caseName) }
-                    .randomUnwrappedElementOrNull()
-                    ?.let { listOf(it) }
-                    ?: emptyList()
 
-                copulaCaseSolver[copula.copulaSpeechPart to SyntaxRelation.SubjectCompliment to speechPartParadigm.speechPart] = listOf(
-                    CaseValue.Nominative.withProb(.5),
-                    CaseValue.Absolutive.withProb(.5),
-                    CaseValue.Ergative.withProb(.5),
-                    CaseValue.Accusative.withProb(.5)
+                copulaCaseSolver += DoubleTypedSpeechPartMatcher(
+                    SyntaxRelation.SubjectCompliment,
+                    copula.copulaSpeechPart,
+                    speechPartParadigm.speechPart
+                ) to chooseValues(
+                    listOf(Nominative.withProb(.5), Absolutive.withProb(.5), Ergative.withProb(.5), Accusative.withProb(.5))
+                        .filter { it.value in speechPartParadigm.getCategoryValues(caseName) }
                 )
-                    .filter { it.value in speechPartParadigm.getCategoryValues(caseName) }
-                    .randomUnwrappedElementOrNull()
-                    ?.let { listOf(it) }
-                    ?: emptyList()
             }
+
+        collapseSyntaxRelationSolver(copulaCaseSolver, listOf(SyntaxRelation.Agent, SyntaxRelation.SubjectCompliment))
 
         return copulaCaseSolver
     }
+
+    private fun chooseValues(values: List<GenericSSO<out CaseValue>>): List<CategoryValue> =
+        values.randomUnwrappedElementOrNull()
+            ?.let { listOf(it) }
+            ?: emptyList()
 
     private fun generateSyntaxRelationSolver(): List<Pair<SyntaxRelationMatcher, CategoryValues>> {
         val syntaxRelationSolver = mutableListOf<Pair<SyntaxRelationMatcher, CategoryValues>>()
@@ -118,7 +121,7 @@ class SyntaxLogicGenerator(
                         CaseGenerator(speechPartParadigm).findCaseValues(adjunctType.caseValue)
 
             syntaxRelationSolver += TypedSpeechPartMatcher(SyntaxRelation.Possessor, speechPartParadigm.speechPart) to
-                    CaseGenerator(speechPartParadigm).findCaseValues(CaseValue.Genitive)
+                    CaseGenerator(speechPartParadigm).findCaseValues(Genitive)
         }
 
         collapseSyntaxRelationSolver(
@@ -137,26 +140,6 @@ class SyntaxLogicGenerator(
                 }
 
         return syntaxRelationSolver.reversed()
-    }
-
-    private fun collapseSyntaxRelationSolver(
-        solver: MutableList<Pair<SyntaxRelationMatcher, CategoryValues>>,
-        relations: List<SyntaxRelation>,
-    ) {
-        for (relation in relations) {
-            val relevantEntries = solver.filter {
-                it.first.let { m -> m is TypedSpeechPartMatcher && m.targetSyntaxRelation == relation }
-            }
-
-            if (relevantEntries.isNotEmpty() && solver.any { it.first.isWider(relevantEntries[0].first) })
-                continue // There are wider matchers, so `relevantEntries` probably don't cover all cases
-            val firstCategories = relevantEntries[0].second
-            if (!relevantEntries.all { it.second == firstCategories })
-                continue // The matchers result in different categories
-
-            solver.removeIf { it.first.let { m -> m is TypedSpeechPartMatcher && m.targetSyntaxRelation == relation } }
-            solver += AllMatcher(relation) to firstCategories
-        }
     }
 
     private fun generateVerbFormSolver(): VerbFormResolver<SourcedCategoryValues> {
@@ -288,23 +271,23 @@ class SyntaxLogicGenerator(
         val result: MutableList<Pair<SyntaxRelationMatcher, CategoryValues>> = mutableListOf()
         val cases = changeParadigm[caseName].actualValues
 
-        if (CaseValue.Ergative in cases) {
-            val defaultCase = cases.first { it in listOf(CaseValue.Absolutive, CaseValue.Nominative) }
+        if (Ergative in cases) {
+            val defaultCase = cases.first { it in listOf(Absolutive, Nominative) }
             .05.chanceOf {
                 // Use Acc if present
-                val patientCase = cases.first { it in listOf(CaseValue.Accusative, CaseValue.Ergative) }
+                val patientCase = cases.first { it in listOf(Accusative, Ergative) }
                 result += GovernedTypedSpeechPartMatcher(SyntaxRelation.Agent, PersonalPronoun.toDefault()) to
                         listOf(defaultCase)
                 result += GovernedTypedSpeechPartMatcher(SyntaxRelation.Patient, PersonalPronoun.toDefault()) to
                         listOf(patientCase)
             }
-            result += AllMatcher(SyntaxRelation.Agent) to listOf(CaseValue.Ergative)
+            result += AllMatcher(SyntaxRelation.Agent) to listOf(Ergative)
             result += AllMatcher(SyntaxRelation.Patient) to listOf(defaultCase)
             result += AllMatcher(SyntaxRelation.Argument) to listOf(defaultCase)
-        } else if (CaseValue.Nominative in cases && CaseValue.Accusative in cases) {
-            result += AllMatcher(SyntaxRelation.Agent) to listOf(CaseValue.Nominative)
-            result += AllMatcher(SyntaxRelation.Patient) to listOf(CaseValue.Accusative)
-            result += AllMatcher(SyntaxRelation.Argument) to listOf(CaseValue.Nominative)
+        } else if (Nominative in cases && Accusative in cases) {
+            result += AllMatcher(SyntaxRelation.Agent) to listOf(Nominative)
+            result += AllMatcher(SyntaxRelation.Patient) to listOf(Accusative)
+            result += AllMatcher(SyntaxRelation.Argument) to listOf(Nominative)
         } else
             result += UniversalMatcher to listOf()
 
@@ -496,12 +479,12 @@ private val auxCategories = mapOf<TimeContext, List<GenericSSO<TenseValue>>>(
 )
 
 val additionalCasePossibilities = listOf(
-    (SyntaxRelation.Benefactor to CaseValue.Dative).withProb(.5),
-    (SyntaxRelation.Destination to CaseValue.Accusative).withProb(.25),
-    (SyntaxRelation.Destination to CaseValue.Nominative).withProb(.25),
-    (SyntaxRelation.Source to CaseValue.Genitive).withProb(.05),
-    (SyntaxRelation.Instrument to CaseValue.Locative).withProb(.05),
-    (SyntaxRelation.Instrument to CaseValue.Dative).withProb(.05),
+    (SyntaxRelation.Benefactor to Dative).withProb(.5),
+    (SyntaxRelation.Destination to Accusative).withProb(.25),
+    (SyntaxRelation.Destination to Nominative).withProb(.25),
+    (SyntaxRelation.Source to Genitive).withProb(.05),
+    (SyntaxRelation.Instrument to Locative).withProb(.05),
+    (SyntaxRelation.Instrument to Dative).withProb(.05),
 )
 
 class CaseGenerator(val speechPartParadigms: List<SpeechPartChangeParadigm>) {
@@ -533,8 +516,8 @@ class CaseGenerator(val speechPartParadigms: List<SpeechPartChangeParadigm>) {
         }
 
         val caseValues = getPresentValues(caseName)
-        val possibleCases = listOf(CaseValue.Oblique, CaseValue.Absolutive) +
-                listOf(CaseValue.Accusative, CaseValue.Dative, CaseValue.Nominative).shuffled(RandomSingleton.random)
+        val possibleCases = listOf(Oblique, Absolutive) +
+                listOf(Accusative, Dative, Nominative).shuffled(RandomSingleton.random)
 
         return possibleCases.firstNotNullOfOrNull { findCaseWrapped(caseValues, it) }
             ?: if (isAnyCompulsory)
@@ -554,5 +537,31 @@ class CaseGenerator(val speechPartParadigms: List<SpeechPartChangeParadigm>) {
         return adpositionValues.firstOrNull { it.semanticsCore.meaningCluster == caseValue.semanticsCore.meaningCluster }
             ?.let { listOf(it) }
             ?: emptyList()
+    }
+}
+
+
+fun collapseSyntaxRelationSolver(
+    solver: MutableList<Pair<SyntaxRelationMatcher, CategoryValues>>,
+    relations: List<SyntaxRelation> = solver.mapNotNull { it.first.targetSyntaxRelation }.distinct(),
+) {
+    for (relation in relations) {
+        val generalMatcher = AllMatcher(relation)
+        val relevantEntries = solver.filter {
+            it.first.let { m -> generalMatcher.isWider(m) }
+        }
+
+        if (relevantEntries.isEmpty())
+            continue
+        val firstCategories = relevantEntries[0].second
+        if (relevantEntries.any { it.second != firstCategories })
+            continue // The matchers result in different categories
+        if (solver.any { (m, vs) -> m.isWider(relevantEntries[0].first) && vs != firstCategories })
+            continue // There are wider matchers w/ diff values, so `relevantEntries` probably don't cover all cases
+
+        solver.removeIf {
+            it.first.let { m -> generalMatcher.isWider(m) }
+        }
+        solver += generalMatcher to firstCategories
     }
 }
