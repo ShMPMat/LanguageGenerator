@@ -39,8 +39,6 @@ class ExponenceCluster(val categories: List<SourcedCategory>, possibleValues: Se
 
     val isCompulsory = categories.all { it.compulsoryData.isCompulsory }
 
-    fun contains(exponenceValue: ExponenceValue) = possibleValues.contains(exponenceValue)
-
     fun filterExponenceUnion(categoryValues: Set<SourcedCategoryValue>): ExponenceValue? {
         return try {
             if (categoryValues.isEmpty())
