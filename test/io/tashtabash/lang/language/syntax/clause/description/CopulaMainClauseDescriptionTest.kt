@@ -35,7 +35,7 @@ internal class CopulaDescriptionTest {
             ),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                copulaCaseSolver = listOf(UniversalMatcher to listOf())
+                governanceSolver = listOf(UniversalMatcher to listOf())
             ),
             copulaOrder = mapOf(
                 CopulaConstruction.None to MapWithDefault(

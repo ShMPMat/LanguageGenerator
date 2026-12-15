@@ -37,7 +37,7 @@ class WordOrderGeneratorTest {
                         ),
                     ),
                     SyntaxLogic(
-                        verbCasesSolver = listOf(UniversalMatcher to listOf())
+                        governanceSolver = listOf(UniversalMatcher to listOf())
                     ),
                     WordOrderGenerator().generateWordOrder(syntaxParadigm),
                     WordOrderGenerator()

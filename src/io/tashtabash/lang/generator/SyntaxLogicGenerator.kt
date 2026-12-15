@@ -57,8 +57,7 @@ class SyntaxLogicGenerator(
         val baseSyntaxLogic = SyntaxLogic(
             generateVerbFormSolver(),
             generateVerbArgumentSolver(),
-            generateVerbCaseSolver(),
-            generateCopulaCaseSolver(),
+            generateGovernanceSolver(),
             generateSyntaxRelationSolver(),
             generateNumberCategorySolver(),
             generateGenderCategorySolver(),
@@ -73,6 +72,14 @@ class SyntaxLogicGenerator(
             it.copy(transformers = TransformerGenerator(changeParadigm, it, wordOrder, wordOrderGenerator)
                 .generateTransformers())
         } to wordOrder
+    }
+
+    private fun generateGovernanceSolver(): List<Pair<SyntaxRelationMatcher, CategoryValues>> {
+        val solver = generateCopulaCaseSolver()
+        solver += generateVerbCaseSolver()
+        collapseSyntaxRelationSolver(solver, listOf(SyntaxRelation.Agent, SyntaxRelation.SubjectCompliment))
+
+        return solver
     }
 
     private fun generateCopulaCaseSolver(): MutableList<Pair<SyntaxRelationMatcher, CategoryValues>> {
@@ -100,8 +107,6 @@ class SyntaxLogicGenerator(
                         .filter { it.value in speechPartParadigm.getCategoryValues(caseName) }
                 )
             }
-
-        collapseSyntaxRelationSolver(copulaCaseSolver, listOf(SyntaxRelation.Agent, SyntaxRelation.SubjectCompliment))
 
         return copulaCaseSolver
     }

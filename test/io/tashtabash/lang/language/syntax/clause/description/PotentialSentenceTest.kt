@@ -88,7 +88,7 @@ internal class PotentialSentenceTest {
                 verbFormSolver = VerbFormResolver(
                     rule { Verb + Potential be listOf(moodSourcedCategory[MoodValue.Potential]) }
                 ),
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
             ),
         )
         // Set up descriptions
@@ -131,7 +131,7 @@ internal class PotentialSentenceTest {
             Lexis(listOf(noun, verb, adverb), mapOf(AddAdverb("be.able") to SimpleWordPointer(adverb))),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 verbConstructions = VerbFormResolver(rule { Verb + Potential be AddAdverb("be.able") })
             ),
         )
@@ -176,7 +176,7 @@ internal class PotentialSentenceTest {
             Lexis(listOf(noun, verbIntrans, verbTrans, aux), mapOf(auxConstruction to SimpleWordPointer(aux))),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver =listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 verbConstructions = VerbFormResolver(
                     rule { Verb + Potential be auxConstruction }
                 )
@@ -251,7 +251,7 @@ internal class PotentialSentenceTest {
             Lexis(listOf(noun, verbIntrans, verbTrans, aux), mapOf(auxConstruction to SimpleWordPointer(aux))),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(
+                governanceSolver = listOf(
                     AllMatcher(Argument) to listOf(CaseValue.Nominative),
                     AllMatcher(Agent) to listOf(CaseValue.Nominative),
                     AllMatcher(Patient) to listOf(CaseValue.Accusative),
@@ -350,7 +350,7 @@ internal class PotentialSentenceTest {
             Lexis(listOf(pronoun, verbIntrans, verbTrans, aux), mapOf(auxConstruction to SimpleWordPointer(aux))),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 verbConstructions = VerbFormResolver(
                     rule { Verb + Potential be auxConstruction }
                 )
@@ -457,7 +457,7 @@ internal class PotentialSentenceTest {
             Lexis(listOf(noun, verbIntrans, verbTrans, aux), mapOf(auxConstruction to SimpleWordPointer(aux))),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 verbFormSolver = VerbFormResolver(
                     rule { Verb + LongGonePast be listOf(tenseSourcedCategory[TenseValue.Past]) }
                 ),
@@ -564,7 +564,7 @@ internal class PotentialSentenceTest {
             ),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 verbFormSolver = VerbFormResolver(
                     rule { Verb + Potential be listOf(tenseSourcedCategory[TenseValue.Past]) },
                     rule { Verb + FarFuture be listOf(tenseSourcedCategory[TenseValue.Present]) },

@@ -77,7 +77,7 @@ internal class SentenceDescriptionTest {
                 VerbFormResolver(
                     rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
                 ),
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
             )
         )
         val sentenceDescription = VerbMainClauseDescription(
@@ -143,7 +143,7 @@ internal class SentenceDescriptionTest {
                 VerbFormResolver(
                     rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
                 ),
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
             )
         )
         val sentenceDescription = VerbMainClauseDescription(
@@ -210,7 +210,7 @@ internal class SentenceDescriptionTest {
             listOf(dog, verb),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive)),
+                governanceSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive)),
                 verbArgumentSolver = mapOf(// Check if this mapping is used
                     Verb.toIntransitive() to MainObjectType.Agent to Argument,
                     Verb.toIntransitive() to MainObjectType.Patient to Benefactor
@@ -288,7 +288,7 @@ internal class SentenceDescriptionTest {
             ),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
             )
         )
         val sentenceDescription = VerbMainClauseDescription(
@@ -357,7 +357,7 @@ internal class SentenceDescriptionTest {
             listOf(personalPronoun, verb),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 nounClassCategorySolver = mapOf(NounClassValue.Female to NounClassValue.Female)
             )
         )
@@ -422,7 +422,7 @@ internal class SentenceDescriptionTest {
             listOf(dog, verb),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive)
+                governanceSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive)
                 ),
                 syntaxRelationSolver = listOf(AllMatcher(Benefactor) to listOf(CaseValue.Benefactive))
             )
@@ -495,7 +495,7 @@ internal class SentenceDescriptionTest {
             ),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 numberCategorySolver = NumberCategorySolver(
                     mapOf(NumberValue.Singular to 1..1, NumberValue.Plural to 2..Int.MAX_VALUE),
                     NumberValue.Plural
@@ -583,7 +583,7 @@ internal class SentenceDescriptionTest {
             ),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive)
+                governanceSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive)
                 ),
                 syntaxRelationSolver = listOf(AllMatcher(Benefactor) to listOf(CaseValue.Benefactive)),
                 numberCategorySolver = NumberCategorySolver(
@@ -653,7 +653,7 @@ internal class SentenceDescriptionTest {
             listOf(pronoun, verb),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 transformers = listOf(of(Verb) to RelationTransformer(Argument, DropTransformer))
             )
         )
@@ -694,7 +694,7 @@ internal class SentenceDescriptionTest {
             listOf(pronoun, verb),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 transformers = listOf(of(Verb) to RelationTransformer(Agent, DropTransformer))
             )
         )
@@ -741,7 +741,7 @@ internal class SentenceDescriptionTest {
             listOf(pronoun, noun, verb),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 transformers = listOf(
                     has(SemanticsTag("trans")) + Agent.matches(of(Noun)) + Patient.matches(of(PersonalPronoun))
                             to RemapOrderTransformer(mapOf(Agent to Patient, Patient to Agent))
@@ -793,7 +793,7 @@ internal class SentenceDescriptionTest {
             listOf(pronoun, noun, verb),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 transformers = listOf(
                     has(SyntaxNodeTag.Topic) to PutFirstTransformer(Predicate)
                 )
@@ -843,7 +843,7 @@ internal class SentenceDescriptionTest {
             listOf(pronoun, verb),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 transformers = listOf(
                     of(Verb) + has(SyntaxNodeTag.Question) then { ChangeOrderTransformer(RandomOrder(listOf(questionOrder))) }
                 )
@@ -905,7 +905,7 @@ internal class SentenceDescriptionTest {
             listOf(pronoun, verb),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 transformers = listOf(
                     of(Verb) + has(negationName) then { ChangeOrderTransformer(RandomOrder(listOf(negationOrder))) }
                 )
@@ -962,7 +962,7 @@ internal class SentenceDescriptionTest {
             ),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 verbConstructions = VerbFormResolver(
                     rule { Verb + GeneralQuestion be construction }
                 )
@@ -990,7 +990,7 @@ internal class SentenceDescriptionTest {
     }
 
     @Test
-    fun `verbCasesSolver correctly adds a mix of Tense + Mood`() {
+    fun `governanceSolver correctly adds a mix of Tense + Mood`() {
         RandomSingleton.safeRandom = Random(Random.nextInt())
         // Set up words
         val noun = createNoun("a") withMeaning "cat"
@@ -1031,7 +1031,7 @@ internal class SentenceDescriptionTest {
             Lexis(listOf(noun, verbIntrans)),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 verbFormSolver = VerbFormResolver(
                     rule { Verb + FarFuture be listOf(tenseSourcedCategory[TenseValue.Past], moodSourcedCategory[MoodValue.Potential]) }
                 ),
@@ -1088,7 +1088,7 @@ internal class SentenceDescriptionTest {
             Lexis(listOf(noun, verbIntrans, verbInf, aux), mapOf(auxConstruction to SimpleWordPointer(aux))),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 verbConstructions = VerbFormResolver(rule { Verb + FarFuture be auxConstruction })
             )
         )

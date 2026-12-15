@@ -29,8 +29,7 @@ data class SyntaxLogic(
     // Maps Description-level semantic roles to Clause-level syntactic relations
     private val verbArgumentSolver: Map<Pair<TypedSpeechPart, ObjectType>, SyntaxRelation> = mapOf(),
     // Maps Clause-level syntactic relations to specific category values (cases/adpositions)
-    val verbCasesSolver: List<Pair<SyntaxRelationMatcher, CategoryValues>> = listOf(),
-    val copulaCaseSolver: List<Pair<SyntaxRelationMatcher, CategoryValues>> = listOf(),
+    val governanceSolver: List<Pair<SyntaxRelationMatcher, CategoryValues>> = listOf(),
     val syntaxRelationSolver: List<Pair<SyntaxRelationMatcher, CategoryValues>> = listOf(),
     private val numberCategorySolver: NumberCategorySolver? = null,
     private val nounClassCategorySolver: Map<NounClassValue, NounClassValue>? = null,
@@ -84,24 +83,14 @@ data class SyntaxLogic(
         }
     }
 
-    fun resolveVerbCase(
-        verbType: TypedSpeechPart,
+    fun resolveGovernedCategories(
+        speechPart: TypedSpeechPart,
         syntaxRelation: SyntaxRelation,
         governedSpeechPart: TypedSpeechPart
     ): CategoryValues =
-        verbCasesSolver
-            .firstOrNull { (m) -> m.match(MatchPayload(syntaxRelation, verbType, governedSpeechPart)) }
+        governanceSolver.firstOrNull { (m) -> m.match(MatchPayload(syntaxRelation, speechPart, governedSpeechPart)) }
             ?.second
             ?: throw LanguageException("No handler for syntax relation ${syntaxRelation.name}")
-
-    fun resolveCopulaCase(
-        copulaSpeechPart: TypedSpeechPart,
-        syntaxRelation: SyntaxRelation,
-        speechPart: TypedSpeechPart
-    ): CategoryValues =
-        copulaCaseSolver.firstOrNull { (m) -> m.match(MatchPayload(syntaxRelation, copulaSpeechPart, speechPart)) }
-            ?.second
-            ?: throw LanguageException("No handler for syntax relation ${syntaxRelation.name} $speechPart")
 
     fun resolveSyntaxRelationToCase(syntaxRelation: SyntaxRelation, speechPart: TypedSpeechPart): CategoryValues =
         syntaxRelationSolver.firstOrNull { (m) -> m.match(MatchPayload(syntaxRelation, speechPart)) }
@@ -177,25 +166,14 @@ data class SyntaxLogic(
             .joinToString("\n")
     }
         |
+        |Governance for verbs & copulas:
+        |
         |${
-        verbCasesSolver.map { (context, categories) ->
+        governanceSolver.map { (context, categories) ->
             listOf(
                 "$context ",
                 " used cases are: ",
                 categories.joinToString(", ")
-            )
-        }
-            .lineUpAll()
-            .joinToString("\n")
-    }
-        |
-        |Copula governance:
-        |
-        |${
-        copulaCaseSolver.map { (context, categories) ->
-            listOf(
-                "For $context ",
-                " the following cases are used: " + categories.joinToString(", ")
             )
         }
             .lineUpAll()

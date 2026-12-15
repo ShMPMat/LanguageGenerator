@@ -69,7 +69,7 @@ internal class PredicatePossessionDescriptionTest {
                 VerbFormResolver(
                     rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
                 ),
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
             ),
             predicatePossessionConstruction = HaveVerb
         )
@@ -150,8 +150,7 @@ internal class PredicatePossessionDescriptionTest {
                 VerbFormResolver(
                     rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
                 ),
-                verbCasesSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive),
-                ),
+                governanceSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive)),
                 syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Location) to listOf(CaseValue.Locative))
             ),
             predicatePossessionConstruction = LocativeOblique
@@ -239,8 +238,7 @@ internal class PredicatePossessionDescriptionTest {
                 VerbFormResolver(
                     rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
                 ),
-                verbCasesSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive),
-                ),
+                governanceSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive)),
                 syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Addressee) to listOf(CaseValue.Dative))
             ),
             predicatePossessionConstruction = DativeOblique
@@ -328,8 +326,7 @@ internal class PredicatePossessionDescriptionTest {
                 VerbFormResolver(
                     rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
                 ),
-                verbCasesSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive),
-                ),
+                governanceSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive)),
                 syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Possessor) to listOf(CaseValue.Genitive))
             ),
             predicatePossessionConstruction = GenitiveOblique
@@ -417,8 +414,7 @@ internal class PredicatePossessionDescriptionTest {
                 VerbFormResolver(
                     rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
                 ),
-                verbCasesSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive),
-                ),
+                governanceSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive)),
                 syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Topic) to listOf(CaseValue.Topic))
             ),
             predicatePossessionConstruction = Topic
@@ -514,8 +510,7 @@ internal class PredicatePossessionDescriptionTest {
                 VerbFormResolver(
                     rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
                 ),
-                verbCasesSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive),
-                ),
+                governanceSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive)),
                 syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Addressee) to listOf(CaseValue.Dative)),
                 verbConstructions = VerbFormResolver(
                     rule { Verb + GeneralQuestion be construction }

@@ -30,14 +30,14 @@ class VerbalCopulaClause(
 
     override fun toNode(language: Language, random: Random): SyntaxNode {
         val obj = complement.toNode(language, random).addThirdPerson().apply {
-            categoryValues += language.changeParadigm.syntaxLogic.resolveCopulaCase(
+            categoryValues += language.changeParadigm.syntaxLogic.resolveGovernedCategories(
                 copula.semanticsCore.speechPart,
                 Agent,
                 word.semanticsCore.speechPart
             )
         }
         val subj = subject.toNode(language, random).addThirdPerson().apply {
-            categoryValues += language.changeParadigm.syntaxLogic.resolveCopulaCase(
+            categoryValues += language.changeParadigm.syntaxLogic.resolveGovernedCategories(
                 copula.semanticsCore.speechPart,
                 SubjectCompliment,
                 word.semanticsCore.speechPart
@@ -65,14 +65,14 @@ class ParticleCopulaClause(
 
     override fun toNode(language: Language, random: Random): SyntaxNode {
         val obj = complement.toNode(language, random).addThirdPerson().apply {
-            categoryValues += language.changeParadigm.syntaxLogic.resolveCopulaCase(
+            categoryValues += language.changeParadigm.syntaxLogic.resolveGovernedCategories(
                 copula.semanticsCore.speechPart,
                 Agent,
                 word.semanticsCore.speechPart
             )
         }
         val subj = subject.toNode(language, random).addThirdPerson().apply {
-            categoryValues += language.changeParadigm.syntaxLogic.resolveCopulaCase(
+            categoryValues += language.changeParadigm.syntaxLogic.resolveGovernedCategories(
                 copula.semanticsCore.speechPart,
                 SubjectCompliment,
                 word.semanticsCore.speechPart
@@ -91,14 +91,14 @@ class ParticleCopulaClause(
 class NullCopulaClause(val subject: NominalClause, val complement: NominalClause) : CopulaClause(CopulaConstruction.None) {
     override fun toNode(language: Language, random: Random): SyntaxNode {
         val obj = complement.toNode(language, random).addThirdPerson().apply {
-            categoryValues += language.changeParadigm.syntaxLogic.resolveCopulaCase(
+            categoryValues += language.changeParadigm.syntaxLogic.resolveGovernedCategories(
                 SpeechPart.Noun.toDefault(), // Doesn't make a lot of sense other than it's 2 nominals in adposition
                 SubjectCompliment,
                 word.semanticsCore.speechPart
             )
         }
         val subj = subject.toNode(language, random).addThirdPerson().apply {
-            categoryValues += language.changeParadigm.syntaxLogic.resolveCopulaCase(
+            categoryValues += language.changeParadigm.syntaxLogic.resolveGovernedCategories(
                 SpeechPart.Noun.toDefault(),
                 Agent,
                 word.semanticsCore.speechPart

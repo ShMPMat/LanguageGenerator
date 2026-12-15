@@ -80,7 +80,7 @@ class TransformerGenerator(
         return listOfNotNull(
             // Create a rule only for simple governance systems where all nominals get the same case
             affectedNominals
-                .all { syntaxLogic.resolveVerbCase(Verb.toDefault(), Agent, it).contains(CaseValue.Nominative) }
+                .all { syntaxLogic.resolveGovernedCategories(Verb.toDefault(), Agent, it).contains(CaseValue.Nominative) }
                     thenTake {
                         of(Verb) + Agent.matches(of(affectedNominals)) then {
                             transform(Agent) {
@@ -89,7 +89,7 @@ class TransformerGenerator(
                         }
                     },
             affectedNominals
-                .all { syntaxLogic.resolveVerbCase(Verb.toDefault(), Patient, it).contains(CaseValue.Absolutive) }
+                .all { syntaxLogic.resolveGovernedCategories(Verb.toDefault(), Patient, it).contains(CaseValue.Absolutive) }
                     thenTake {
                         of(Verb) + Patient.matches(of(affectedNominals)) then {
                             transform(Patient) {

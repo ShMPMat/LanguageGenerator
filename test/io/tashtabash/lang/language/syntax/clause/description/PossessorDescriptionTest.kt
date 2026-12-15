@@ -44,7 +44,7 @@ internal class PossessorDescriptionTest {
             listOf(pronoun, noun, verb),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 syntaxRelationSolver = listOf(AllMatcher(Possessor) to listOf())
             )
         )
@@ -107,7 +107,7 @@ internal class PossessorDescriptionTest {
             listOf(pronoun, noun, verb),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbCasesSolver = listOf(UniversalMatcher to listOf()),
+                governanceSolver = listOf(UniversalMatcher to listOf()),
                 syntaxRelationSolver = listOf(AllMatcher(Possessor) to listOf(CaseValue.Genitive))
             )
         )
