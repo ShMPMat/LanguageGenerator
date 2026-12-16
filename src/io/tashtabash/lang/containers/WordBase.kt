@@ -6,6 +6,7 @@ import io.tashtabash.lang.language.category.animosityName
 import io.tashtabash.lang.language.category.nounClassName
 import io.tashtabash.lang.language.derivation.DerivationType
 import io.tashtabash.lang.language.lexis.*
+import io.tashtabash.random.withProb
 import java.io.File
 
 
@@ -125,10 +126,9 @@ fun parseSemanticsTagTemplates(string: String) = string.split(",")
         if (it.contains(':')) {
             val (name, prob) = it.split(":")
 
-            SemanticsTagTemplate(name, prob.toDouble())
+            name.withProb(prob.toDouble())
         } else
-            SemanticsTagTemplate(it)
-
+            it.withProb(1.0)
     }
 
 fun getType(string: String) = when (string) {

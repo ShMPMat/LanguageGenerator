@@ -16,7 +16,7 @@ data class SpeechPartMatcher(private val speechPart: SpeechPart): SemanticsCoreM
 
 data class TagMatcher(private val tag: SemanticsTag): SemanticsCoreMatcher() {
     override fun match(core: SemanticsCoreTemplate) = core.tagClusters
-        .any { it.tags.size == 1 && it.tags[0].name == tag.name }
+        .any { it.tags.size == 1 && it.tags[0].value == tag.name }
 }
 
 class ConcatMatcher(vararg matchers: SemanticsCoreMatcher): SemanticsCoreMatcher() {

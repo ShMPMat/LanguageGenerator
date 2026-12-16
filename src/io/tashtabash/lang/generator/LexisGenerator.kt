@@ -31,6 +31,7 @@ import io.tashtabash.random.singleton.randomElement
 import io.tashtabash.random.singleton.randomUnwrappedElement
 import io.tashtabash.random.singleton.testProbability
 import io.tashtabash.random.toSampleSpaceObject
+import io.tashtabash.random.withProb
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.pow
@@ -171,11 +172,7 @@ class LexisGenerator(
 
     private fun tagTemplate(template: SemanticsCoreTemplate, name: String, type: String) {
         template.tagClusters.removeIf { it.type == type }
-        template.tagClusters += SemanticsTagCluster(
-            listOf(SemanticsTagTemplate(name)),
-            type,
-            true
-        )
+        template.tagClusters += SemanticsTagCluster(listOf(name.withProb(1.0)), type, true)
     }
 
     private fun generateFunctionWords(syntaxParadigm: SyntaxParadigm, syntaxLogic: SyntaxLogic): Lexis {
@@ -189,10 +186,14 @@ class LexisGenerator(
             if (verbConstruction.name == defaultAuxName)
                 throw GeneratorException("default names for verb constructions are not supported")
 
-            generateFunctionWord(
-                SemanticsCore(verbConstruction.name, determineFunctionWordType(verbConstruction)),
-                verbConstruction
-            )
+            val speechPart = determineFunctionWordType(verbConstruction)
+            val tagClusters = if (speechPart.type == SpeechPart.Verb)
+                mutableSetOf(SemanticsTagCluster(listOf("aux".withProb(1.0)), "transitivity", true))
+            else mutableSetOf()
+            val template = SemanticsCoreTemplate(verbConstruction.name, speechPart.type, tagClusters = tagClusters)
+            wordBase.allWords += derivationGenerator.injectDerivationOptions(listOf(template))
+
+            generateFunctionWord(template.toSemanticsCore(), verbConstruction)
         }
 
         if (syntaxParadigm.copula.copula.any { it.value == CopulaConstruction.Verb })
@@ -263,7 +264,7 @@ class LexisGenerator(
                 .firstOrNull { it.type == category.outType }
                 ?.tags
                 ?.map { n ->
-                    category.allPossibleValues.first { it.toString() == n.name }.toSampleSpaceObject(n.probability)
+                    category.allPossibleValues.first { it.toString() == n.value }.toSampleSpaceObject(n.probability)
                 }
                 ?.filter { category.actualValues.contains(it.value) }
                 ?.toMutableList()

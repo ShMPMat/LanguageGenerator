@@ -3,10 +3,10 @@ package io.tashtabash.lang.language.derivation
 import io.tashtabash.lang.containers.DerivationClusterTemplate
 import io.tashtabash.lang.containers.SemanticsCoreTemplate
 import io.tashtabash.lang.containers.SemanticsTagCluster
-import io.tashtabash.lang.containers.SemanticsTagTemplate
 import io.tashtabash.lang.language.lexis.SpeechPart
 import io.tashtabash.lang.language.derivation.DerivationType.*
 import io.tashtabash.lang.language.lexis.DerivationLink
+import io.tashtabash.random.withProb
 
 
 data class DerivationInjector(
@@ -30,7 +30,7 @@ data class DerivationInjector(
         ) return null
 
         val injectionType = SemanticsTagCluster(
-            listOf(SemanticsTagTemplate(type.name, 1.0)),
+            listOf(type.name.withProb(1.0)),
             type.name,
             true
         )
@@ -88,7 +88,7 @@ val defaultMainInjectors = listOf(
         coreRealizationProbability = 0.025,
         tagCreator = { ts ->
             val transTag = SemanticsTagCluster(
-                listOf(SemanticsTagTemplate("intrans", 1.0)),
+                listOf("intrans".withProb(1.0)),
                 "transitivity",
                 true
             )

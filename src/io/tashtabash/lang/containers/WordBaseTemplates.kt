@@ -5,8 +5,8 @@ import io.tashtabash.lang.language.category.value.CategoryValue
 import io.tashtabash.lang.language.lexis.SpeechPart
 import io.tashtabash.lang.language.derivation.DerivationType
 import io.tashtabash.lang.language.lexis.*
+import io.tashtabash.random.GenericSSO
 import io.tashtabash.random.SampleSpaceObject
-import io.tashtabash.random.UnwrappableSSO
 import io.tashtabash.random.randomUnwrappedElement
 import io.tashtabash.random.singleton.randomUnwrappedElement
 import kotlin.random.Random
@@ -21,7 +21,7 @@ data class SemanticsCoreTemplate(
     override val probability: Double = 1.0
 ) : SampleSpaceObject
 
-fun SemanticsCoreTemplate.toSemanticsCore(staticCategories: Set<CategoryValue>): SemanticsCore {
+fun SemanticsCoreTemplate.toSemanticsCore(staticCategories: Set<CategoryValue> = emptySet()): SemanticsCore {
     val tags = tagClusters.filter { it.shouldInstantiate }
         .mapNotNull { it.getTag() }
         .toSet()
@@ -87,13 +87,11 @@ data class DerivationClusterTemplate(
     val appliedDerivations: Set<DerivationType> = setOf()
 )
 
-data class SemanticsTagCluster(val tags: List<SemanticsTagTemplate>, val type: String, val shouldInstantiate: Boolean) {
+data class SemanticsTagCluster(val tags: List<GenericSSO<String>>, val type: String, val shouldInstantiate: Boolean) {
     fun hasTag(tagName: String): Boolean =
-        tags.any { it.name == tagName }
+        tags.any { it.value == tagName }
 
     fun getTag(): SemanticsTag? =
         SemanticsTag(tags.randomUnwrappedElement())
             .takeIf { it.name != "None" }
 }
-
-data class SemanticsTagTemplate(val name: String, override val probability: Double = 1.0) : UnwrappableSSO<String>(name)
