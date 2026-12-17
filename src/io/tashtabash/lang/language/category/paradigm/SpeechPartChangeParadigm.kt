@@ -1,5 +1,6 @@
 package io.tashtabash.lang.language.category.paradigm
 
+import io.tashtabash.lang.language.category.CategorySource
 import io.tashtabash.lang.language.category.realization.AffixCategoryApplicator
 import io.tashtabash.lang.language.category.realization.CategoryApplicator
 import io.tashtabash.lang.language.category.realization.CategoryRealization
@@ -88,12 +89,13 @@ data class SpeechPartChangeParadigm(
 
         val staticCategoryValues = wordClauseResult.mainWord.semanticsCore.staticCategories.mapNotNull { staticValue ->
             exponenceCluster.categories
-                .firstOrNull { it.category.outType == staticValue.parentClassName }
+                // Filter by Self for cases like when an article has static NounClass + a NounClass agreeing flexion
+                .firstOrNull { it.category.outType == staticValue.parentClassName && it.source == CategorySource.Self }
                 ?.get(staticValue)
         }
         val allCategoryValues = categoryValues + staticCategoryValues
         val allUnsourcedCategoryValues = allCategoryValues.map { it.categoryValue }
-        val exponenceUnion = getExponenceUnion(allCategoryValues, exponenceCluster)
+        val exponenceUnion = exponenceCluster.filterExponenceUnion(allCategoryValues)
             ?: if (exponenceCluster.categories.any { c -> c.compulsoryData.mustExist(allUnsourcedCategoryValues) })
                 throw SyntaxException("No value for compulsory cluster $exponenceCluster")
             else
@@ -101,11 +103,6 @@ data class SpeechPartChangeParadigm(
         val actualValues = allCategoryValues.filter { it in exponenceUnion.categoryValues }
         return applicator.apply(wordClauseResult, exponenceUnion, actualValues)
     }
-
-    private fun getExponenceUnion(
-        categoryValues: Set<SourcedCategoryValue>,
-        exponenceCluster: ExponenceCluster
-    ) = exponenceCluster.filterExponenceUnion(categoryValues)
 
     private fun applyProsodyParadigm(
         wordSequence: FoldedWordSequence,
@@ -122,7 +119,7 @@ data class SpeechPartChangeParadigm(
     }
 
     fun hasChanges() = applicators.any { (_, h) ->
-        h is SyntheticCategoryHandler && h.applicatorSource.map.isNotEmpty()
+        h is SyntheticCategoryHandler && h.applicatorSource.map.isNotEmpty() || h is LinkCategoryHandler
     }
 
     private fun isLinkOnly(): Boolean =
@@ -138,7 +135,7 @@ data class SpeechPartChangeParadigm(
 
     override fun toString() =
         if (isLinkOnly() && listAllLinkSources().size == 1)
-            "$speechPart has the same paradigm as ${listAllLinkSources()[0]}"
+            "$speechPart changes on: has the same paradigm as ${listAllLinkSources()[0]}"
         else
             "$speechPart changes on: \n" +
                 applicators.joinToString("\n\n") { (c, h) ->
