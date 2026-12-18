@@ -28,8 +28,6 @@ open class AbstractCategory<E : CategoryValue>(
             }
     }
 
-    private val noCategoriesOut = "Has no $outType"
-
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
@@ -50,6 +48,6 @@ open class AbstractCategory<E : CategoryValue>(
 
     override fun toString() = "$outType:\n" +
             if (actualValues.isEmpty())
-                noCategoriesOut
+                "Has no $outType"
             else actualValues.joinToString()
 }
