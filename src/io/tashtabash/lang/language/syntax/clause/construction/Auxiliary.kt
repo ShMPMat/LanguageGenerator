@@ -43,10 +43,9 @@ data class Auxiliary(
             }
         val governedWord =
             if (governedDerivation != null)
-                predicate.head.semanticsCore.derivationCluster.typeToCore
-                    .getValue(governedDerivation)
-                    .randomElement()
-                    .value
+                predicate.head.semanticsCore.derivationCluster.typeToCore[governedDerivation]
+                    ?.randomElement()
+                    ?.value
                     ?.let { language.lexis.getWordOrNull(it) }
                     ?: throw LanguageException("'${predicate.head}' must have the derivation $governedDerivation")
             else
