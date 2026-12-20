@@ -40,20 +40,15 @@ class ExponenceCluster(val categories: List<SourcedCategory>, possibleValues: Se
     val isCompulsory = categories.all { it.compulsoryData.isCompulsory }
 
     fun filterExponenceUnion(categoryValues: Set<SourcedCategoryValue>): ExponenceValue? {
-        return try {
-            if (categoryValues.isEmpty())
-                return null
+        if (categoryValues.isEmpty())
+            return null
 
-            val neededValues = categoryValues
-                .filter { v -> categories.any { it.containsValue(v) } }
-            if (neededValues.isEmpty())
-                return null
+        val neededValues = categoryValues
+            .filter { v -> categories.any { it.containsValue(v) } }
+        if (neededValues.isEmpty())
+            return null
 
-            possibleValues.firstOrNull { it.categoryValues.containsAll(neededValues) }
-                ?: throw LanguageException("No exponence cluster for $neededValues")
-        } catch (e: LanguageException) {
-            null
-        }
+        return possibleValues.firstOrNull { it.categoryValues.containsAll(neededValues) }
     }
 
     fun isValidValueList(categoryValues: List<SourcedCategoryValue>): Boolean =
