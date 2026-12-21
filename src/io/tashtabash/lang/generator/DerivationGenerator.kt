@@ -223,7 +223,13 @@ class DerivationGenerator(
             return listOf()
 
         return listOf(
-            generateDerivation(DerivationClass.InfinitiveVerb, SpeechPart.Verb.toInf(), changeGenerator, categoryPool, Double.MAX_VALUE)
+            generateDerivation(
+                DerivationClass.InfinitiveVerb,
+                SpeechPart.Verb.toInf(),
+                changeGenerator,
+                categoryPool,
+                Double.MAX_VALUE
+            )
         )
     }
 
@@ -329,7 +335,8 @@ class DerivationGenerator(
             val curWord = queue.poll()
             for (derivation in derivationParadigm.derivations) {
                 val derivedWord = derivation.derive(curWord, words, random) { m ->
-                    wordBase.allWords.first { it.word == m }
+                    wordBase.allWords.firstOrNull { it.word == m }
+                        ?: throw Error("Derived word '$m' does not exist in the precomputed list")
                 }
                     ?: continue
 
