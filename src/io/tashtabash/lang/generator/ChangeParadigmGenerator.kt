@@ -102,15 +102,16 @@ class ChangeParadigmGenerator(
     private fun generateAdditionalVerbParadigms(changesMap: MutableMap<TypedSpeechPart, SpeechPartChangeParadigm>) {
         val transVerbParadigm = changesMap.getValue(Verb.toDefault())
         val verbRestrictions = restrictionsParadigm.restrictionsMapper.getValue(Verb.toDefault())
+        val patientFilter = { category: SourcedCategory ->
+            category.compulsoryData.isCompulsory && category.source.let {
+                it is Agreement && Patient in it.relation
+            }
+        }
 
         changesMap[Verb.toAux()] = transVerbParadigm
             .copyForNewSpeechPart(Verb.toAux(), mapOf(Agent to listOf(Argument, Agent))) { cluster ->
                 // Take clusters only if they don't compulsory agree w/ Patients, otherwise agreement with Intrans fails
-                cluster.categories.none { category ->
-                    category.compulsoryData.isCompulsory && category.source.let {
-                        it is Agreement && Patient in it.relation
-                    }
-                }
+                cluster.categories.none(patientFilter)
             }
         restrictionsParadigm.restrictionsMapper[Verb.toAux()] = verbRestrictions
 
@@ -118,8 +119,10 @@ class ChangeParadigmGenerator(
         .7.chanceOf {
             val allowedInfCategories = listOf(numberName, personName, inclusivityName)
             changesMap[Verb.toInf()] = transVerbParadigm
-                .copyForNewSpeechPart(Verb.toInf(), mapOf(Agent to listOf(Argument, Agent))) { exponenceCluster ->
-                    if (exponenceCluster.categories.all { it.category.outType in allowedInfCategories })
+                .copyForNewSpeechPart(Verb.toInf(), mapOf(Agent to listOf(Argument, Agent))) { cluster ->
+                    if (!cluster.categories.none(patientFilter))
+                        false
+                    else if (cluster.categories.all { it.category.outType in allowedInfCategories })
                         .05.testProbability() // Keep some categories
                     else false
                 }
