@@ -85,5 +85,5 @@ data class LinkCategoryHandler(val source: SpeechPartChangeParadigm, val applica
         this // Don't map anything, if the change is global, the map will be mapped in the source
 
     override fun toString() =
-        " (The same as for ${source.speechPart})"
+        "\n(The same as for ${source.speechPart})"
 }
