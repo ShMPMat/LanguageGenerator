@@ -120,14 +120,13 @@ data class SyntaxLogic(
 
     private fun resolveTime(language: Language, speechPart: TypedSpeechPart, context: DescriptionContext): SourcedCategoryValues {
         val (timeValue) = context.time
-
-        val result = verbFormSolver.resolve(speechPart to (context.time.first to context.type.map { it.first }))
-            ?: listOf()
+        val result = verbFormSolver.resolveAll(speechPart to (context.time.first to context.type.map { it.first }))
+            .flatten()
 
         return result +
                 if (result.none { it.categoryValue is TenseValue})
                     chooseClosestTense(language.changeParadigm.wordChangeParadigm.getParadigm(speechPart), timeValue)
-                else listOf()
+                else emptyList()
     }
 
     fun resolveArgumentTypes(speechPart: TypedSpeechPart, objectType: ObjectType): SyntaxRelation =
@@ -287,14 +286,6 @@ typealias VerbContextInfo = Pair<TypedSpeechPart, Pair<TimeContext, List<TypeCon
 
 class VerbFormResolver<V>(val rules: List<Pair<ContextMatcher, V>> = listOf()) {
     constructor(vararg rules: Pair<ContextMatcher, V>) : this(rules.toList())
-
-    fun resolve(context: VerbContextInfo): V? {
-        for ((matcher, value) in rules)
-            if (matcher.match(context))
-                return value
-
-        return null
-    }
 
     fun resolveAll(context: VerbContextInfo): List<V> {
         val result = mutableListOf<V>()
