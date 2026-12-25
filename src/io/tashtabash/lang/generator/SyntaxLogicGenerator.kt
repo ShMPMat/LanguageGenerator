@@ -19,6 +19,7 @@ import io.tashtabash.lang.language.lexis.SpeechPart.*
 import io.tashtabash.lang.language.syntax.*
 import io.tashtabash.lang.language.syntax.clause.construction.AddAdverb
 import io.tashtabash.lang.language.syntax.clause.construction.AddParticle
+import io.tashtabash.lang.language.syntax.clause.construction.ApplyCategory
 import io.tashtabash.lang.language.syntax.clause.construction.Auxiliary
 import io.tashtabash.lang.language.syntax.clause.construction.SerialAuxiliary
 import io.tashtabash.lang.language.syntax.clause.construction.VerbConstruction
@@ -46,9 +47,6 @@ class SyntaxLogicGenerator(
     val syntaxParadigm: SyntaxParadigm,
     val auxGenerator: AuxGenerator
 ) {
-    // This division into 2 distinct and always present Mood and Tense layers is pretty arbitrary, but it captured
-    // the breadth of possible generated outcomes at the point of me writing this.
-    private val moodVerbFormLayer: MutableList<Pair<ContextMatcher, SourcedCategoryValues>> = mutableListOf()
     private val tenseVerbFormLayer: MutableList<Pair<ContextMatcher, SourcedCategoryValues>> = mutableListOf()
     private val verbConstructionsLayer: MutableList<Pair<ContextMatcher, VerbConstruction>> = mutableListOf()
     private val additionalSyntaxRelations = mutableListOf(SyntaxRelation.Manner)
@@ -154,7 +152,7 @@ class SyntaxLogicGenerator(
         generateQuestion()
 
         // Reverse so that the last construction's categories will match first, otherwise wrong categories will be used
-        return VerbFormResolver((moodVerbFormLayer + tenseVerbFormLayer).reversed())
+        return VerbFormResolver(tenseVerbFormLayer.reversed())
     }
 
     private fun generateHabPrs() {
@@ -199,8 +197,9 @@ class SyntaxLogicGenerator(
             for (speechPart in changeParadigm.getSpeechParts(Verb)) {
                 val potentialValue = changeParadigm.getParadigm(speechPart)[moodName]
                     ?.getActualOrNull(MoodValue.Potential)
+                    ?.categoryValue
                     ?: continue
-                moodVerbFormLayer += rule { speechPart + TimeContext.Future be listOf(potentialValue) }
+                verbConstructionsLayer += rule { speechPart + TimeContext.Future be ApplyCategory(potentialValue) }
             }
         }
 
@@ -216,7 +215,7 @@ class SyntaxLogicGenerator(
             changeParadigm.getParadigm(speechPart)[moodName]
                 ?.getActualOrNull(MoodValue.Potential)
                 ?.let {
-                    moodVerbFormLayer += rule { speechPart + TypeContext.Potential be listOf(it) }
+                    verbConstructionsLayer += rule { speechPart + TypeContext.Potential be ApplyCategory(it.categoryValue) }
                     .95.chanceOf {
                         continue // Only a small chance to add a construction on top
                     }
