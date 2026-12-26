@@ -9,7 +9,6 @@ import io.tashtabash.lang.language.syntax.SyntaxException
 import io.tashtabash.lang.language.syntax.SyntaxRelation.*
 import io.tashtabash.lang.language.syntax.arranger.PassingSingletonArranger
 import io.tashtabash.lang.language.syntax.clause.syntax.SyntaxNode
-import io.tashtabash.lang.language.syntax.arranger.UndefinedArranger
 import io.tashtabash.lang.language.syntax.clause.construction.CopulaConstruction
 import kotlin.random.Random
 
@@ -19,38 +18,14 @@ abstract class CopulaClause(val copulaType: CopulaConstruction) : SyntaxClause
 
 class VerbalCopulaClause(
     val copula: Word,
-    val additionalCategories: SourcedCategoryValues,
+    override val additionalCategories: SourcedCategoryValues,
     val subject: NominalClause,
     val complement: NominalClause
-) : CopulaClause(CopulaConstruction.Verb) {
-    init {
-        if (copula.semanticsCore.speechPart.type != SpeechPart.Verb)
-            throw SyntaxException("$copula is not a verb")
-    }
-
-    override fun toNode(language: Language, random: Random): SyntaxNode {
-        val obj = complement.toNode(language, random).addThirdPerson().apply {
-            categoryValues += language.changeParadigm.syntaxLogic.resolveGovernedCategories(
-                copula.semanticsCore.speechPart,
-                Agent,
-                word.semanticsCore.speechPart
-            )
-        }
-        val subj = subject.toNode(language, random).addThirdPerson().apply {
-            categoryValues += language.changeParadigm.syntaxLogic.resolveGovernedCategories(
-                copula.semanticsCore.speechPart,
-                SubjectCompliment,
-                word.semanticsCore.speechPart
-            )
-        }
-        val node = copula.toNode(Predicate, additionalCategories.map { it.categoryValue }, UndefinedArranger)
-
-        node.setRelationChild(Agent, subj)
-        node.setRelationChild(Patient, obj)
-
-        return node
-    }
-}
+) : CopulaClause(CopulaConstruction.Verb), PredicateClause by VerbClause(
+    copula,
+    additionalCategories,
+    mapOf(Agent to complement, Patient to subject)
+)
 
 
 class ParticleCopulaClause(
