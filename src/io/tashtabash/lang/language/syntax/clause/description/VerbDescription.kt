@@ -20,22 +20,13 @@ class VerbDescription(val verb: Meaning, val args: Map<ObjectType, NominalDescri
             }
             val directArguments = resolvedArgs.filter { (objectType) -> objectType in MainObjectType.syntaxRelations }
 
-            // Categories for the head of the verbal clause
-            val categoryValues = language.changeParadigm.syntaxLogic.resolveVerbForm(
-                language,
-                verb.semanticsCore.speechPart,
-                context
-            )
             val verbClause = VerbClause(
                 verb,
-                categoryValues,
+                listOf(),
                 directArguments.mapValues { (_, v) -> v.toClause(language, context, random) },
                 constructCaseAdjunctClauses(resolvedArgs, language, context, random)
             )
-            language.changeParadigm.syntaxLogic.resolveVerbConstruction(verb.semanticsCore.speechPart, context)
-                .fold(verbClause) { clause: PredicateClause, construction ->
-                    construction.apply(clause, language)
-                }
+            language.changeParadigm.syntaxLogic.applyConstruction(verbClause, context, language)
         }
 
     private fun constructCaseAdjunctClauses(

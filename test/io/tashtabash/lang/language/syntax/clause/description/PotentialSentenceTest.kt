@@ -29,6 +29,7 @@ import io.tashtabash.lang.language.syntax.SyntaxRelation.*
 import io.tashtabash.lang.language.syntax.VerbFormResolver
 import io.tashtabash.lang.language.syntax.arranger.RelationArranger
 import io.tashtabash.lang.language.syntax.clause.construction.AddAdverb
+import io.tashtabash.lang.language.syntax.clause.construction.ApplyCategory
 import io.tashtabash.lang.language.syntax.clause.construction.Auxiliary
 import io.tashtabash.lang.language.syntax.clause.construction.SerialAuxiliary
 import io.tashtabash.lang.language.syntax.context.DescriptionContext
@@ -85,8 +86,8 @@ internal class PotentialSentenceTest {
             listOf(noun, verb),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                verbFormSolver = VerbFormResolver(
-                    rule { Verb + Potential be listOf(moodSourcedCategory[MoodValue.Potential]) }
+                verbConstructions = VerbFormResolver(
+                    rule { Verb + Potential be ApplyCategory(MoodValue.Potential) }
                 ),
                 governanceSolver = listOf(UniversalMatcher to listOf()),
             ),
@@ -458,12 +459,10 @@ internal class PotentialSentenceTest {
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
                 governanceSolver = listOf(UniversalMatcher to listOf()),
-                verbFormSolver = VerbFormResolver(
-                    rule { Verb + LongGonePast be listOf(tenseSourcedCategory[TenseValue.Past]) }
-                ),
                 verbConstructions = VerbFormResolver(
+                    rule { Verb + LongGonePast be ApplyCategory(TenseValue.Past) },
                     rule { Verb + Potential be auxConstruction }
-                )
+                ),
             ),
         )
         // Set up descriptions
@@ -565,11 +564,10 @@ internal class PotentialSentenceTest {
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
                 governanceSolver = listOf(UniversalMatcher to listOf()),
-                verbFormSolver = VerbFormResolver(
-                    rule { Verb + Potential be listOf(tenseSourcedCategory[TenseValue.Past]) },
-                    rule { Verb + FarFuture be listOf(tenseSourcedCategory[TenseValue.Present]) },
-                ),
                 verbConstructions = VerbFormResolver(
+                    // 0 & 1 match, but Past wins as the latter of the two
+                    rule { Verb + FarFuture be ApplyCategory(TenseValue.Present) },
+                    rule { Verb + Potential be ApplyCategory(TenseValue.Past) },
                     rule { Verb + FarFuture be futAuxConstruction },
                     rule { Verb + Potential be potAuxConstruction }
                 )

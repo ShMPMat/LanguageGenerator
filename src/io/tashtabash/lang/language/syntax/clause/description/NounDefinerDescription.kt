@@ -19,7 +19,7 @@ class AdjectiveDescription(val adjective: Meaning) : NounDefinerDescription() {
         language.lexis.getWord(adjective).let { word ->
             AdjectiveClause(
                 word,
-                language.changeParadigm.syntaxLogic.resolveAdjectiveForm(language, word.semanticsCore.speechPart, context)
+                language.changeParadigm.syntaxLogic.resolveTime(language, word.semanticsCore.speechPart, context)
             )
         }
 }

@@ -37,11 +37,7 @@ abstract class CopulaConstruction : Construction {
 
             return VerbalCopulaClause(
                 verb,
-                language.changeParadigm.syntaxLogic.resolveVerbForm(
-                    language,
-                    verb.semanticsCore.speechPart,
-                    context
-                ),
+                language.changeParadigm.syntaxLogic.resolveCopulaForm(language, verb.semanticsCore.speechPart, context),
                 subject,
                 complement
             )

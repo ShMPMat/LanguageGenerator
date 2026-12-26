@@ -10,8 +10,10 @@ import io.tashtabash.lang.language.category.value.CategoryValue
 import io.tashtabash.lang.language.category.value.CategoryValues
 import io.tashtabash.lang.language.lexis.SpeechPart
 import io.tashtabash.lang.language.lexis.TypedSpeechPart
+import io.tashtabash.lang.language.syntax.clause.construction.ApplyCategory
 import io.tashtabash.lang.language.syntax.clause.construction.VerbConstruction
 import io.tashtabash.lang.language.syntax.clause.description.ObjectType
+import io.tashtabash.lang.language.syntax.clause.realization.PredicateClause
 import io.tashtabash.lang.language.syntax.clause.syntax.SyntaxNode
 import io.tashtabash.lang.language.syntax.context.DescriptionContext
 import io.tashtabash.lang.language.syntax.context.ContextValue.*
@@ -24,8 +26,6 @@ import kotlin.math.abs
 
 
 data class SyntaxLogic(
-    // Will be applied to Aux if it's present
-    private val verbFormSolver: VerbFormResolver<SourcedCategoryValues> = VerbFormResolver(),
     // Maps Description-level semantic roles to Clause-level syntactic relations
     private val verbArgumentSolver: Map<Pair<TypedSpeechPart, ObjectType>, SyntaxRelation> = mapOf(),
     // Maps Clause-level syntactic relations to specific category values (cases/adpositions)
@@ -97,17 +97,36 @@ data class SyntaxLogic(
             ?.second
             ?: throw LanguageException("No handler for syntax relation ${syntaxRelation.name} $speechPart")
 
-    fun resolveVerbForm(language: Language, verbType: TypedSpeechPart, context: DescriptionContext): List<SourcedCategoryValue> =
-        resolveTime(language, verbType, context) +
-                language.changeParadigm.wordChangeParadigm
-                    .getParadigm(verbType)
-                    .getValueOrEmpty(moodName, MoodValue.Indicative)
+    fun resolveCopulaForm(language: Language, verbType: TypedSpeechPart, context: DescriptionContext): List<SourcedCategoryValue> =
+        resolveTime(language, verbType, context)
 
-    fun resolveVerbConstruction(verbType: TypedSpeechPart, context: DescriptionContext): List<VerbConstruction> =
+    fun applyConstruction(clause: PredicateClause, context: DescriptionContext, language: Language): PredicateClause =
+        resolveConstruction(clause.head.semanticsCore.speechPart, context, language)
+            .fold(clause) { clause: PredicateClause, construction ->
+                construction.apply(clause, language)
+            }
+
+    fun resolveConstruction(verbType: TypedSpeechPart, context: DescriptionContext, language: Language): List<VerbConstruction> =
         verbConstructions.resolveAll(verbType to (context.time.first to context.type.map { it.first }))
+            .let { list ->
+                val result = list.toMutableList()
+                val paradigm = language.changeParadigm.wordChangeParadigm
+                    .getParadigm(verbType)
 
-    fun resolveAdjectiveForm(language: Language, adjectiveType: TypedSpeechPart, context: DescriptionContext) =
-        resolveTime(language, adjectiveType, context)
+                // Additional ApplyCategories are applied 1st, otherwise a construction (i.e. Aux) will take them
+                if (result.filterIsInstance<ApplyCategory>().none { moodName in it.parentClassNames })
+                    paradigm.getValueOrEmpty(moodName, MoodValue.Indicative)
+                        .takeIf { it.isNotEmpty() }
+                        ?.let {
+                            result.addFirst(ApplyCategory(it.map { it.categoryValue }))
+                        }
+                if (result.filterIsInstance<ApplyCategory>().none { tenseName in it.parentClassNames })
+                    result.addFirst(
+                        ApplyCategory(chooseClosestTense(paradigm, context.time.first).map { it.categoryValue })
+                    )
+
+                result
+            }
 
     fun applyTransformers(node: SyntaxNode) {
         for ((condition, transformer) in transformers)
@@ -118,15 +137,9 @@ data class SyntaxLogic(
             applyTransformers(child)
     }
 
-    private fun resolveTime(language: Language, speechPart: TypedSpeechPart, context: DescriptionContext): SourcedCategoryValues {
+    fun resolveTime(language: Language, speechPart: TypedSpeechPart, context: DescriptionContext): SourcedCategoryValues {
         val (timeValue) = context.time
-        val result = verbFormSolver.resolveAll(speechPart to (context.time.first to context.type.map { it.first }))
-            .flatten()
-
-        return result +
-                if (result.none { it.categoryValue is TenseValue})
-                    chooseClosestTense(language.changeParadigm.wordChangeParadigm.getParadigm(speechPart), timeValue)
-                else emptyList()
+        return chooseClosestTense(language.changeParadigm.wordChangeParadigm.getParadigm(speechPart), timeValue)
     }
 
     fun resolveArgumentTypes(speechPart: TypedSpeechPart, objectType: ObjectType): SyntaxRelation =
@@ -138,18 +151,6 @@ data class SyntaxLogic(
 
     override fun toString() = """
         |Syntax:
-        |
-        |${
-            verbFormSolver.rules.map { (context, categories) ->
-                listOf(
-                    "For ${context}, ",
-                    " used categories are: ",
-                    categories.joinToString(", "),
-                )
-            }
-                .lineUpAll()
-                .joinToString("\n")
-    }
         |
         |Verb governance:
         |${

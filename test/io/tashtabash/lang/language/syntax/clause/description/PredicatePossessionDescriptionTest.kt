@@ -13,6 +13,7 @@ import io.tashtabash.lang.language.syntax.SyntaxRelation
 import io.tashtabash.lang.language.syntax.SyntaxRelation.QuestionMarker
 import io.tashtabash.lang.language.syntax.VerbFormResolver
 import io.tashtabash.lang.language.syntax.clause.construction.AddParticle
+import io.tashtabash.lang.language.syntax.clause.construction.ApplyCategory
 import io.tashtabash.lang.language.syntax.clause.construction.PredicatePossessionConstruction.*
 import io.tashtabash.lang.language.syntax.context.DescriptionContext
 import io.tashtabash.lang.language.syntax.context.ContextValue
@@ -66,8 +67,8 @@ internal class PredicatePossessionDescriptionTest {
             ),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                VerbFormResolver(
-                    rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
+                verbConstructions = VerbFormResolver(
+                    rule { Verb + Past be ApplyCategory(TenseValue.Past) }
                 ),
                 governanceSolver = listOf(UniversalMatcher to listOf()),
             ),
@@ -147,8 +148,8 @@ internal class PredicatePossessionDescriptionTest {
             ),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                VerbFormResolver(
-                    rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
+                verbConstructions = VerbFormResolver(
+                    rule { Verb + Past be ApplyCategory(TenseValue.Past) }
                 ),
                 governanceSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive)),
                 syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Location) to listOf(CaseValue.Locative))
@@ -235,8 +236,8 @@ internal class PredicatePossessionDescriptionTest {
             ),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                VerbFormResolver(
-                    rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
+                verbConstructions = VerbFormResolver(
+                    rule { Verb + Past be ApplyCategory(TenseValue.Past) }
                 ),
                 governanceSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive)),
                 syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Addressee) to listOf(CaseValue.Dative))
@@ -323,8 +324,8 @@ internal class PredicatePossessionDescriptionTest {
             ),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                VerbFormResolver(
-                    rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
+                verbConstructions = VerbFormResolver(
+                    rule { Verb + Past be ApplyCategory(TenseValue.Past) }
                 ),
                 governanceSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive)),
                 syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Possessor) to listOf(CaseValue.Genitive))
@@ -411,8 +412,8 @@ internal class PredicatePossessionDescriptionTest {
             ),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                VerbFormResolver(
-                    rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
+                verbConstructions = VerbFormResolver(
+                    rule { Verb + Past be ApplyCategory(TenseValue.Past) }
                 ),
                 governanceSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive)),
                 syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Topic) to listOf(CaseValue.Topic))
@@ -507,14 +508,12 @@ internal class PredicatePossessionDescriptionTest {
             ),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                VerbFormResolver(
-                    rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
+                verbConstructions = VerbFormResolver(
+                    rule { Verb + Past be ApplyCategory(TenseValue.Past) },
+                    rule { Verb + GeneralQuestion be construction }
                 ),
                 governanceSolver = listOf(UniversalMatcher to listOf(CaseValue.Absolutive)),
                 syntaxRelationSolver = listOf(AllMatcher(SyntaxRelation.Addressee) to listOf(CaseValue.Dative)),
-                verbConstructions = VerbFormResolver(
-                    rule { Verb + GeneralQuestion be construction }
-                )
             ),
             predicatePossessionConstruction = DativeOblique
         )

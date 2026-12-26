@@ -15,6 +15,7 @@ import io.tashtabash.lang.language.syntax.*
 import io.tashtabash.lang.language.syntax.SyntaxRelation.*
 import io.tashtabash.lang.language.syntax.arranger.RelationArranger
 import io.tashtabash.lang.language.syntax.clause.construction.AddParticle
+import io.tashtabash.lang.language.syntax.clause.construction.ApplyCategory
 import io.tashtabash.lang.language.syntax.clause.construction.Auxiliary
 import io.tashtabash.lang.language.syntax.clause.syntax.SyntaxNodeTag
 import io.tashtabash.lang.language.syntax.context.DescriptionContext
@@ -74,8 +75,8 @@ internal class SentenceDescriptionTest {
             ),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                VerbFormResolver(
-                    rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
+                verbConstructions = VerbFormResolver(
+                    rule { Verb + Past be ApplyCategory(TenseValue.Past) }
                 ),
                 governanceSolver = listOf(UniversalMatcher to listOf()),
             )
@@ -140,8 +141,8 @@ internal class SentenceDescriptionTest {
             ),
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
-                VerbFormResolver(
-                    rule { Verb + Past be listOf(tenseSourcedCategory[TenseValue.Past]) }
+                verbConstructions = VerbFormResolver(
+                    rule { Verb + Past be ApplyCategory(TenseValue.Past) }
                 ),
                 governanceSolver = listOf(UniversalMatcher to listOf()),
             )
@@ -1032,8 +1033,8 @@ internal class SentenceDescriptionTest {
             wordChangeParadigm,
             syntaxLogic = SyntaxLogic(
                 governanceSolver = listOf(UniversalMatcher to listOf()),
-                verbFormSolver = VerbFormResolver(
-                    rule { Verb + FarFuture be listOf(tenseSourcedCategory[TenseValue.Past], moodSourcedCategory[MoodValue.Potential]) }
+                verbConstructions = VerbFormResolver(
+                    rule { Verb + FarFuture be ApplyCategory(TenseValue.Past, MoodValue.Potential) }
                 ),
             ),
         )

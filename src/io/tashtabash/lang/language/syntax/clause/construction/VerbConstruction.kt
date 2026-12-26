@@ -1,8 +1,7 @@
 package io.tashtabash.lang.language.syntax.clause.construction
 
 import io.tashtabash.lang.language.Language
-import io.tashtabash.lang.language.category.MoodValue
-import io.tashtabash.lang.language.category.moodName
+import io.tashtabash.lang.language.category.value.CategoryValue
 import io.tashtabash.lang.language.syntax.SyntaxRelation
 import io.tashtabash.lang.language.syntax.clause.realization.AdverbClause
 import io.tashtabash.lang.language.syntax.clause.realization.PredicateClause
@@ -15,18 +14,26 @@ interface VerbConstruction: Construction {
     fun apply(predicate: PredicateClause, language: Language): PredicateClause
 }
 
-data class ApplyMood(val value: MoodValue): VerbConstruction {
-    override val name = value.toString()
+data class ApplyCategory(val values: List<CategoryValue>): VerbConstruction {
+    constructor(vararg values: CategoryValue): this(values.toList())
+
+    override val name = values.joinToString()
+
+    val parentClassNames by lazy {
+        values.map { it.parentClassName }
+    }
 
     override fun apply(predicate: PredicateClause, language: Language): PredicateClause {
-        val potentialValue = language.changeParadigm.wordChangeParadigm
+        val paradigm = language.changeParadigm.wordChangeParadigm
             .getParadigm(predicate.head.semanticsCore.speechPart)
-            .getValue(moodName)[value]
-        val categories = predicate.additionalCategories.filter { it.categoryValue !is MoodValue } +
-                potentialValue
+        val sourcedValues = values.map { value -> paradigm.getValue(value.parentClassName)[value] }
+        val keptValues = predicate.additionalCategories
+            .filter { it.categoryValue.parentClassName !in parentClassNames }
 
-        return predicate.withCategories(categories)
+        return predicate.withCategories(keptValues + sourcedValues)
     }
+
+    override fun toString() = "Category " + values.joinToString()
 }
 
 data class AddAdverb(override val name: String): VerbConstruction {

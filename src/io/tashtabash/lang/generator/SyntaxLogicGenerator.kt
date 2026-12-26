@@ -11,7 +11,6 @@ import io.tashtabash.lang.language.category.DeixisValue.*
 import io.tashtabash.lang.language.category.NounClassValue.*
 import io.tashtabash.lang.language.category.Number
 import io.tashtabash.lang.language.category.NumberValue.*
-import io.tashtabash.lang.language.category.paradigm.SourcedCategoryValues
 import io.tashtabash.lang.language.category.paradigm.SpeechPartChangeParadigm
 import io.tashtabash.lang.language.category.paradigm.WordChangeParadigm
 import io.tashtabash.lang.language.lexis.*
@@ -47,13 +46,12 @@ class SyntaxLogicGenerator(
     val syntaxParadigm: SyntaxParadigm,
     val auxGenerator: AuxGenerator
 ) {
-    private val tenseVerbFormLayer: MutableList<Pair<ContextMatcher, SourcedCategoryValues>> = mutableListOf()
     private val verbConstructionsLayer: MutableList<Pair<ContextMatcher, VerbConstruction>> = mutableListOf()
     private val additionalSyntaxRelations = mutableListOf(SyntaxRelation.Manner)
 
     fun generateSyntaxLogic(): Pair<SyntaxLogic, WordOrder> {
+        generateVerbForms()
         val baseSyntaxLogic = SyntaxLogic(
-            generateVerbFormSolver(),
             generateVerbArgumentSolver(),
             generateGovernanceSolver(),
             generateSyntaxRelationSolver(),
@@ -145,14 +143,11 @@ class SyntaxLogicGenerator(
         return syntaxRelationSolver.reversed()
     }
 
-    private fun generateVerbFormSolver(): VerbFormResolver<SourcedCategoryValues> {
+    private fun generateVerbForms() {
         generateHabPrs()
         generateAnalyticalFut()
         generatePot()
         generateQuestion()
-
-        // Reverse so that the last construction's categories will match first, otherwise wrong categories will be used
-        return VerbFormResolver(tenseVerbFormLayer.reversed())
     }
 
     private fun generateHabPrs() {
@@ -163,12 +158,12 @@ class SyntaxLogicGenerator(
             tenseCategory.getOrNull(TenseValue.Present)
                 ?.let { cat ->
                     .8.chanceOf {
-                        tenseVerbFormLayer += rule { speechPart + TimeContext.Regular be listOf(cat) }
+                        verbConstructionsLayer += rule { speechPart + TimeContext.Regular be ApplyCategory(cat.categoryValue) }
                     }
                 }
         }
         addAuxVerbConstruction(TimeContext.Regular) { speechPart ->
-            tenseVerbFormLayer.none { it.first == speechPart.toMatcher() + TimeContext.Regular.toMatcher() }
+            verbConstructionsLayer.none { it.first == speechPart.toMatcher() + TimeContext.Regular.toMatcher() }
         }
         .1.chanceOf {
             addAuxVerbConstruction(TimeContext.Present) {
@@ -184,9 +179,9 @@ class SyntaxLogicGenerator(
                     ?.getActualOrNull(TenseValue.Future) == null
             }
             for (speechPart in changeParadigm.getSpeechParts(Verb)) { // Copy for FarFuture
-                tenseVerbFormLayer.firstOrNull { it.first == speechPart.toMatcher() + TimeContext.Future.toMatcher() }
+                verbConstructionsLayer.firstOrNull { it.first == speechPart.toMatcher() + TimeContext.Future.toMatcher() }
                     ?.let {
-                        tenseVerbFormLayer += rule { speechPart + TimeContext.FarFuture be it.second }
+                        verbConstructionsLayer += rule { speechPart + TimeContext.FarFuture be it.second }
                     }
                 verbConstructionsLayer.firstOrNull { it.first == speechPart.toMatcher() + TimeContext.Future.toMatcher() }
                     ?.let {
@@ -261,7 +256,7 @@ class SyntaxLogicGenerator(
 
                 tenseCategory.getActualOrNull(governedTense)
                     ?.let { cat ->
-                        tenseVerbFormLayer += rule { speechPart + timeContext be listOf(cat) }
+                        verbConstructionsLayer += rule { speechPart + timeContext be ApplyCategory(cat.categoryValue) }
                         verbConstructionsLayer += rule {
                             speechPart + timeContext be
                                 Auxiliary(auxGenerator.order, listOf(cat.categoryValue), governedDerivation, auxMeaning)
@@ -403,7 +398,6 @@ class SyntaxLogicGenerator(
                 .getCategoryValues(deixisName)
             val definitenessValues = changeParadigm.getParadigm(speechPart)
                 .getCategoryValues(definitenessName)
-
 
             val indefiniteArticleWrapped = definitenessValues
                 .firstOrNull { it == DefinitenessValue.Indefinite }
