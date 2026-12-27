@@ -10,6 +10,7 @@ import io.tashtabash.lang.language.syntax.SyntaxRelation.*
 import io.tashtabash.lang.language.syntax.arranger.PassingSingletonArranger
 import io.tashtabash.lang.language.syntax.clause.syntax.SyntaxNode
 import io.tashtabash.lang.language.syntax.clause.construction.CopulaConstruction
+import io.tashtabash.lang.language.syntax.clause.syntax.CopulaSentenceType
 import kotlin.random.Random
 
 
@@ -58,6 +59,10 @@ class ParticleCopulaClause(
         node.setRelationChild(Agent, subj)
         node.setRelationChild(SubjectCompliment, obj)
 
+        subj.arranger = language.changeParadigm.wordOrder.copulaOrder
+            .getValue(copulaType)
+            .getValue(CopulaSentenceType.MainCopulaClause)
+
         return node
     }
 }
@@ -81,6 +86,10 @@ class NullCopulaClause(val subject: NominalClause, val complement: NominalClause
         }
 
         subj.setRelationChild(SubjectCompliment, obj)
+
+        subj.arranger = language.changeParadigm.wordOrder.copulaOrder
+            .getValue(copulaType)
+            .getValue(CopulaSentenceType.MainCopulaClause)
 
         return subj
     }

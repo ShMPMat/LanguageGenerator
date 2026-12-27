@@ -60,11 +60,6 @@ class CopulaSentenceClause(
 ) : SentenceClause() {
     override fun toNode(language: Language, random: Random): SyntaxNode =
         copulaClause.toNode(language, random).apply {
-            arranger = language.changeParadigm
-                .wordOrder
-                .copulaOrder
-                .getValue(copulaClause.copulaType)
-                .getValue(type.firstOrNull() ?: CopulaSentenceType.MainCopulaClause)
             if (CopulaSentenceType.QuestionCopulaClause in type)
                 addQuestionTag()
             if (CopulaSentenceType.NegatedCopulaClause in type)

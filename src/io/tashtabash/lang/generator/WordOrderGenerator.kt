@@ -39,12 +39,7 @@ class WordOrderGenerator(val additionalSyntaxRelations: List<SyntaxRelation> = l
         for (copulaType in syntaxParadigm.copula.copula.map { it.value })
             when (copulaType) {
                 CopulaConstruction.Verb -> {
-                    result[CopulaConstruction.Verb] = MapWithDefault(createDefaultCopulaOrder(sovOrder))
-
-                    for (type in CopulaSentenceType.entries)
-                        createDivergingCopulaVerbOrderer(type)?.let {
-                            result.getValue(CopulaConstruction.Verb)[type] = it
-                        }
+                    // Nothing, will be handled by the main verbal arranger
                 }
                 CopulaConstruction.Particle -> {
                     result[CopulaConstruction.Particle] = MapWithDefault(
