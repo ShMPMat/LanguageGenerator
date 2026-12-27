@@ -5,6 +5,7 @@ import io.tashtabash.lang.language.category.NegationValue
 import io.tashtabash.lang.language.syntax.SyntaxLogic
 import io.tashtabash.lang.language.syntax.SyntaxRelation
 import io.tashtabash.lang.language.syntax.clause.syntax.*
+import io.tashtabash.lang.language.syntax.context.ContextValue
 import io.tashtabash.lang.language.syntax.sequence.WordSequence
 import kotlin.random.Random
 
@@ -41,14 +42,14 @@ private fun SyntaxNode.addTopic(relation: SyntaxRelation) {
 
 data class VerbSentenceClause(
     val predicate: PredicateClause,
-    val type: List<VerbSentenceType>,
+    val type: List<ContextValue.TypeContext>,
     val topic: SyntaxRelation? // Any of the verb's children
 ) : SentenceClause() {
     override fun toNode(language: Language, random: Random): SyntaxNode =
         predicate.toNode(language, random).apply {
-            if (VerbSentenceType.QuestionVerbClause in type)
+            if (ContextValue.TypeContext.GeneralQuestion in type)
                 addQuestionTag()
-            if (VerbSentenceType.NegatedVerbClause in type)
+            if (ContextValue.TypeContext.Negative in type)
                 categoryValues += NegationValue.Negative
             topic?.let { addTopic(it) }
         }
@@ -56,13 +57,13 @@ data class VerbSentenceClause(
 
 class CopulaSentenceClause(
     private val copulaClause: CopulaClause,
-    val type: List<CopulaSentenceType>
+    val type: List<ContextValue.TypeContext>
 ) : SentenceClause() {
     override fun toNode(language: Language, random: Random): SyntaxNode =
         copulaClause.toNode(language, random).apply {
-            if (CopulaSentenceType.QuestionCopulaClause in type)
+            if (ContextValue.TypeContext.GeneralQuestion in type)
                 addQuestionTag()
-            if (CopulaSentenceType.NegatedCopulaClause in type)
+            if (ContextValue.TypeContext.Negative in type)
                 categoryValues += NegationValue.Negative
         }
 }

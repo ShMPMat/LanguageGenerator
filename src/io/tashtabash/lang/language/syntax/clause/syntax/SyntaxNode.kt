@@ -86,11 +86,6 @@ data class SyntaxNode(
 
 interface SentenceType
 
-enum class VerbSentenceType : SentenceType {
-    QuestionVerbClause,
-    NegatedVerbClause
-}
-
 enum class CopulaSentenceType : SentenceType {
     MainCopulaClause,
     QuestionCopulaClause,
