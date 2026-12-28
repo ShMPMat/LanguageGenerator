@@ -59,7 +59,7 @@ class WordOrderGeneratorTest {
         )
 
         assertEquals(
-            listOf(CopulaConstruction.None, CopulaConstruction.Verb, CopulaConstruction.Particle)
+            listOf(CopulaConstruction.None, CopulaConstruction.Particle)
                 .sortedBy { it.javaClass.simpleName },
             (1..100).map {
                 WordOrderGenerator().generateWordOrder(syntaxParadigm)

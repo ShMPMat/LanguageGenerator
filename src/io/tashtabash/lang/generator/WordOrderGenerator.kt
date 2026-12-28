@@ -6,12 +6,9 @@ import io.tashtabash.lang.language.syntax.arranger.Arranger
 import io.tashtabash.lang.language.syntax.arranger.RelationArranger
 import io.tashtabash.lang.language.syntax.clause.construction.CopulaConstruction
 import io.tashtabash.lang.language.syntax.clause.description.AdjunctType
-import io.tashtabash.lang.language.syntax.clause.syntax.*
-import io.tashtabash.lang.utils.MapWithDefault
 import io.tashtabash.random.GenericSSO
 import io.tashtabash.random.randomSublist
 import io.tashtabash.random.singleton.RandomSingleton
-import io.tashtabash.random.singleton.chanceOf
 import io.tashtabash.random.singleton.randomElement
 import io.tashtabash.random.withProb
 
@@ -33,37 +30,19 @@ class WordOrderGenerator(val additionalSyntaxRelations: List<SyntaxRelation> = l
         syntaxParadigm: SyntaxParadigm,
         sovOrder: RandomOrder,
         nominalGroupOrder: NominalGroupOrder
-    ): Map<CopulaConstruction, MapWithDefault<CopulaSentenceType, Arranger>> {
-        val result = mutableMapOf<CopulaConstruction, MapWithDefault<CopulaSentenceType, Arranger>>()
+    ): Map<CopulaConstruction, Arranger> {
+        val result = mutableMapOf<CopulaConstruction, Arranger>()
 
         for (copulaType in syntaxParadigm.copula.copula.map { it.value })
             when (copulaType) {
                 CopulaConstruction.Verb -> {
                     // Nothing, will be handled by the main verbal arranger
                 }
-                CopulaConstruction.Particle -> {
-                    result[CopulaConstruction.Particle] = MapWithDefault(
-                        createParticleCopulaOrder(createDefaultCopulaOrder(sovOrder))
-                    )
-
-                    for (type in CopulaSentenceType.entries)
-                        createDivergingCopulaVerbOrderer(type)?.let {
-                            result.getValue(CopulaConstruction.Particle)[type] = createParticleCopulaOrder(it)
-                        }
-                }
-                CopulaConstruction.None -> {
-                    result[CopulaConstruction.None] = MapWithDefault(
+                CopulaConstruction.Particle ->
+                    result[CopulaConstruction.Particle] = createParticleCopulaOrder(createDefaultCopulaOrder(sovOrder))
+                CopulaConstruction.None ->
+                    result[CopulaConstruction.None] =
                         swapCopulaObject(createNoCopulaOrder(createDefaultCopulaOrder(sovOrder), nominalGroupOrder))
-                    )
-
-                    for (type in CopulaSentenceType.entries)
-                        createDivergingCopulaVerbOrderer(type)
-                            ?.let {
-                                result.getValue(CopulaConstruction.None)[type] = swapCopulaObject(
-                                    createNoCopulaOrder(it, nominalGroupOrder)
-                                )
-                            }
-                }
             }
 
         return result
@@ -87,11 +66,6 @@ class WordOrderGenerator(val additionalSyntaxRelations: List<SyntaxRelation> = l
             Agent
         )
     )
-
-    private fun createDivergingCopulaVerbOrderer(type: CopulaSentenceType): RelationArranger? =
-        differentCopulaWordOrderProbability(type).chanceOf<RelationArranger> {
-            RelationArranger(generateSimpleSovOrder())
-        }
 
     private fun createDefaultCopulaOrder(sovOrder: RandomOrder): RelationArranger =
         RelationArranger(sovOrder)

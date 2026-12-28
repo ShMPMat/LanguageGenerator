@@ -8,7 +8,6 @@ import io.tashtabash.lang.language.lexis.Word
 import io.tashtabash.lang.language.syntax.SyntaxException
 import io.tashtabash.lang.language.syntax.SyntaxRelation
 import io.tashtabash.lang.language.syntax.arranger.Arranger
-import io.tashtabash.lang.language.syntax.clause.syntax.CopulaSentenceType.*
 
 
 data class SyntaxNode(
@@ -81,22 +80,6 @@ data class SyntaxNode(
         }
 
     override fun toString() = "$word, $typeForChildren, $categoryValues"
-}
-
-
-interface SentenceType
-
-enum class CopulaSentenceType : SentenceType {
-    MainCopulaClause,
-    QuestionCopulaClause,
-    NegatedCopulaClause
-}
-
-fun differentCopulaWordOrderProbability(sentenceType: CopulaSentenceType) = when (sentenceType) {
-    // I haven't found any info about the probabilities
-    MainCopulaClause -> .02
-    QuestionCopulaClause -> .02
-    NegatedCopulaClause -> .01
 }
 
 

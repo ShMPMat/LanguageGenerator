@@ -20,10 +20,8 @@ import io.tashtabash.lang.language.syntax.*
 import io.tashtabash.lang.language.syntax.arranger.Arranger
 import io.tashtabash.lang.language.syntax.clause.construction.CopulaConstruction
 import io.tashtabash.lang.language.syntax.clause.construction.PredicatePossessionConstruction
-import io.tashtabash.lang.language.syntax.clause.syntax.CopulaSentenceType
 import io.tashtabash.lang.language.syntax.features.*
 import io.tashtabash.lang.language.syntax.numeral.NumeralParadigm
-import io.tashtabash.lang.utils.MapWithDefault
 import io.tashtabash.random.toSampleSpaceObject
 import io.tashtabash.random.withProb
 
@@ -110,7 +108,7 @@ fun makeDefLang(
     derivations: List<Derivation> = listOf(),
     syntaxLogic: SyntaxLogic = SyntaxLogic(),
     predicatePossessionConstruction: PredicatePossessionConstruction = PredicatePossessionConstruction.HaveVerb,
-    copulaOrder: Map<CopulaConstruction, MapWithDefault<CopulaSentenceType, Arranger>> = mapOf()
+    copulaOrder: Map<CopulaConstruction, Arranger> = mapOf()
 ) = makeDefLang(
     Lexis(words, mapOf()),
     wordChangeParadigm,
@@ -126,7 +124,11 @@ fun makeDefLang(
     derivations: List<Derivation> = listOf(),
     syntaxLogic: SyntaxLogic = SyntaxLogic(),
     predicatePossessionConstruction: PredicatePossessionConstruction = PredicatePossessionConstruction.HaveVerb,
-    copulaOrder: Map<CopulaConstruction, MapWithDefault<CopulaSentenceType, Arranger>> = mapOf(),
+    copulaOrder: Map<CopulaConstruction, Arranger> = mapOf(),
+    syntaxParadigm: SyntaxParadigm = SyntaxParadigm(
+        CopulaPresence(listOf(CopulaConstruction.None.withProb(1.0))),
+        PredicatePossessionPresence(listOf(predicatePossessionConstruction.withProb(1.0))),
+    )
 ) = Language(
     lexis.reifyPointers(),
     testPhonemeContainer,
@@ -136,10 +138,7 @@ fun makeDefLang(
     ChangeParadigm(
         WordOrder(defOrder, copulaOrder, NominalGroupOrder.DNP),
         wordChangeParadigm,
-        SyntaxParadigm(
-            CopulaPresence(listOf(CopulaConstruction.None.withProb(1.0))),
-            PredicatePossessionPresence(listOf(predicatePossessionConstruction.withProb(1.0))),
-        ),
+        syntaxParadigm,
         NumeralParadigm(NumeralSystemBase.Restricted3, listOf()),
         syntaxLogic
     )
