@@ -11,7 +11,7 @@ import kotlin.random.Random
  */
 
 class CopulaDescription(val subject: NominalDescription, val complement: NominalDescription) : ClauseDescription {
-    override fun toClause(language: Language, context: DescriptionContext, random: Random): CopulaClause {
+    override fun toClause(language: Language, context: DescriptionContext, random: Random): SyntaxClause {
         val subjectClause = subject.toClause(language, context, random)
         val complementClause = complement.toClause(language, context, random)
 

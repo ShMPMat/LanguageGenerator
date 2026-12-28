@@ -1,7 +1,6 @@
 package io.tashtabash.lang.language.syntax.clause.realization
 
 import io.tashtabash.lang.language.Language
-import io.tashtabash.lang.language.category.paradigm.SourcedCategoryValues
 import io.tashtabash.lang.language.lexis.SpeechPart
 import io.tashtabash.lang.language.lexis.Word
 import io.tashtabash.lang.language.lexis.toDefault
@@ -14,18 +13,6 @@ import kotlin.random.Random
 
 
 abstract class CopulaClause(val copulaType: CopulaConstruction) : SyntaxClause
-
-
-class VerbalCopulaClause(
-    val copula: Word,
-    override val additionalCategories: SourcedCategoryValues,
-    val subject: NominalClause,
-    val complement: NominalClause
-) : CopulaClause(CopulaConstruction.Verb), PredicateClause by VerbClause(
-    copula,
-    additionalCategories,
-    mapOf(Agent to complement, Patient to subject)
-)
 
 
 class ParticleCopulaClause(

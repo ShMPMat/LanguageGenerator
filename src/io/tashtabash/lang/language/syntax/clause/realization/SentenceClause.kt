@@ -56,7 +56,7 @@ data class VerbSentenceClause(
 }
 
 class CopulaSentenceClause(
-    private val copulaClause: CopulaClause,
+    private val copulaClause: SyntaxClause,
     val type: List<ContextValue.TypeContext>
 ) : SentenceClause() {
     override fun toNode(language: Language, random: Random): SyntaxNode =

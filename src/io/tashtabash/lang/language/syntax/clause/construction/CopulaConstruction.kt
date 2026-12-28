@@ -5,11 +5,13 @@ import io.tashtabash.lang.language.lexis.SpeechPart
 import io.tashtabash.lang.language.lexis.TypedSpeechPart
 import io.tashtabash.lang.language.lexis.toAux
 import io.tashtabash.lang.language.lexis.toDefault
-import io.tashtabash.lang.language.syntax.clause.realization.CopulaClause
+import io.tashtabash.lang.language.syntax.SyntaxRelation.Agent
+import io.tashtabash.lang.language.syntax.SyntaxRelation.Patient
 import io.tashtabash.lang.language.syntax.clause.realization.NominalClause
 import io.tashtabash.lang.language.syntax.clause.realization.NullCopulaClause
 import io.tashtabash.lang.language.syntax.clause.realization.ParticleCopulaClause
-import io.tashtabash.lang.language.syntax.clause.realization.VerbalCopulaClause
+import io.tashtabash.lang.language.syntax.clause.realization.SyntaxClause
+import io.tashtabash.lang.language.syntax.clause.realization.VerbClause
 import io.tashtabash.lang.language.syntax.context.DescriptionContext
 
 
@@ -19,7 +21,7 @@ abstract class CopulaConstruction : Construction {
         complement: NominalClause,
         language: Language,
         context: DescriptionContext
-    ): CopulaClause
+    ): SyntaxClause
 
     // Declaring it here is a bit flaky, Lexis can have a different idea about the SpeechPart
     abstract val copulaSpeechPart: TypedSpeechPart
@@ -32,14 +34,13 @@ abstract class CopulaConstruction : Construction {
             complement: NominalClause,
             language: Language,
             context: DescriptionContext
-        ): VerbalCopulaClause {
+        ): VerbClause {
             val verb = language.lexis.getFunctionWord(this)
 
-            return VerbalCopulaClause(
+            return VerbClause(
                 verb,
                 language.changeParadigm.syntaxLogic.resolveCopulaForm(language, verb.semanticsCore.speechPart, context),
-                subject,
-                complement
+                mapOf(Agent to complement, Patient to subject)
             )
         }
 
