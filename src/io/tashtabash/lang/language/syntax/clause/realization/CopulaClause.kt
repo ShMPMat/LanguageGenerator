@@ -7,7 +7,6 @@ import io.tashtabash.lang.language.lexis.Word
 import io.tashtabash.lang.language.lexis.toDefault
 import io.tashtabash.lang.language.syntax.SyntaxException
 import io.tashtabash.lang.language.syntax.SyntaxRelation.*
-import io.tashtabash.lang.language.syntax.arranger.PassingSingletonArranger
 import io.tashtabash.lang.language.syntax.clause.syntax.SyntaxNode
 import io.tashtabash.lang.language.syntax.clause.construction.CopulaConstruction
 import kotlin.random.Random
@@ -53,13 +52,11 @@ class ParticleCopulaClause(
                 word.semanticsCore.speechPart
             )
         }
-        val node = copula.toNode(CopulaParticle, listOf(), PassingSingletonArranger)
+        val order = language.changeParadigm.wordOrder.copulaOrder.getValue(copulaType)
+        val node = copula.toNode(CopulaParticle, arranger = order)
 
         node.setRelationChild(Agent, subj)
         node.setRelationChild(SubjectCompliment, obj)
-
-        subj.arranger = language.changeParadigm.wordOrder.copulaOrder
-            .getValue(copulaType)
 
         return node
     }

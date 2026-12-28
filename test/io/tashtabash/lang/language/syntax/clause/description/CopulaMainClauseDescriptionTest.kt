@@ -5,6 +5,7 @@ import io.tashtabash.lang.language.lexis.IndexWordPointer
 import io.tashtabash.lang.language.lexis.Lexis
 import io.tashtabash.lang.language.lexis.SemanticsTag
 import io.tashtabash.lang.language.lexis.SpeechPart.Noun
+import io.tashtabash.lang.language.lexis.SpeechPart.Particle
 import io.tashtabash.lang.language.lexis.SpeechPart.Verb
 import io.tashtabash.lang.language.lexis.toDefault
 import io.tashtabash.lang.language.syntax.*
@@ -12,6 +13,9 @@ import io.tashtabash.lang.language.syntax.SyntaxRelation.Agent
 import io.tashtabash.lang.language.syntax.SyntaxRelation.Patient
 import io.tashtabash.lang.language.syntax.arranger.RelationArranger
 import io.tashtabash.lang.language.syntax.clause.construction.CopulaConstruction
+import io.tashtabash.lang.language.syntax.clause.realization.CopulaSentenceClause
+import io.tashtabash.lang.language.syntax.clause.realization.NominalClause
+import io.tashtabash.lang.language.syntax.clause.realization.ParticleCopulaClause
 import io.tashtabash.lang.language.syntax.clause.syntax.SyntaxNodeTag
 import io.tashtabash.lang.language.syntax.context.DescriptionContext
 import io.tashtabash.lang.language.syntax.context.ContextValue
@@ -83,6 +87,38 @@ internal class CopulaDescriptionTest {
             sentenceDescription.toClause(language, context, Random(Random.nextInt()))
                 .unfold(language, Random(Random.nextInt()))
                 .words
+        )
+    }
+
+    @Test
+    fun `Particle copula orders the subject and complement around the particle`() {
+        val random = Random(0)
+        RandomSingleton.safeRandom = random
+        val subject = createNoun("i") withMeaning "dog"
+        val complement = createNoun("o") withMeaning "cat"
+        val particle = createWord("a", Particle) withMeaning "be"
+        val order = StaticOrder(listOf(SyntaxRelation.SubjectCompliment, SyntaxRelation.CopulaParticle, Agent))
+        val language = makeDefLang(
+            listOf(subject, complement, particle),
+            WordChangeParadigm(
+                listOf(),
+                mapOf(
+                    Noun.toDefault() to SpeechPartChangeParadigm(Noun.toDefault()),
+                    Particle.toDefault() to SpeechPartChangeParadigm(Particle.toDefault())
+                )
+            ),
+            syntaxLogic = SyntaxLogic(governanceSolver = listOf(UniversalMatcher to listOf())),
+            copulaOrder = mapOf(CopulaConstruction.Particle to RelationArranger(order))
+        )
+        val clause = ParticleCopulaClause(
+            particle,
+            NominalClause(subject, listOf()),
+            NominalClause(complement, listOf())
+        )
+
+        assertEquals(
+            listOf(complement, particle, subject),
+            CopulaSentenceClause(clause, listOf()).unfold(language, random).words
         )
     }
 
