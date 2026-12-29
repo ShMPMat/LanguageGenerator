@@ -40,4 +40,56 @@ class SyntaxLogicGeneratorTest {
             syntaxRelationMatchers
         )
     }
+
+    @Test
+    fun `collapseSyntaxRelationSolver removes more specific instances of the same rule`() {
+        val syntaxRelationMatchers: MutableList<Pair<SyntaxRelationMatcher, CategoryValues>> = mutableListOf(
+            // Must be removed
+            DoubleTypedSpeechPartMatcher(Agent, Verb.toDefault(), Noun.toDefault()) to listOf(CaseValue.Nominative),
+            TypedSpeechPartMatcher(Agent, Verb.toDefault()) to listOf(CaseValue.Nominative),
+            GovernedTypedSpeechPartMatcher(Agent, PersonalPronoun.toDefault()) to listOf(CaseValue.Nominative),
+            // Must stay
+            DoubleTypedSpeechPartMatcher(Agent, Verb.toIntransitive(), Noun.toDefault()) to listOf(CaseValue.Ergative),
+            TypedSpeechPartMatcher(Agent, Verb.toAux()) to listOf(CaseValue.Ergative),
+            GovernedTypedSpeechPartMatcher(Agent, PersonalPronoun.toDefault()) to listOf(CaseValue.Ergative),
+            // The default rule
+            AllMatcher(Agent) to listOf(CaseValue.Nominative),
+        )
+
+        collapseSyntaxRelationSolver(syntaxRelationMatchers)
+
+        assertEquals(
+            mutableListOf(
+                DoubleTypedSpeechPartMatcher(Agent, Verb.toIntransitive(), Noun.toDefault()) to listOf(CaseValue.Ergative),
+                TypedSpeechPartMatcher(Agent, Verb.toAux()) to listOf(CaseValue.Ergative),
+                GovernedTypedSpeechPartMatcher(Agent, PersonalPronoun.toDefault()) to listOf(CaseValue.Ergative),
+                AllMatcher(Agent) to listOf(CaseValue.Nominative),
+            ),
+            syntaxRelationMatchers
+        )
+    }
+
+    @Test
+    fun `collapseSyntaxRelationSolver removes more specific instances of the same rule for TypedSpeechPartMatcher`() {
+        val syntaxRelationMatchers: MutableList<Pair<SyntaxRelationMatcher, CategoryValues>> = mutableListOf(
+            // Must be removed
+            DoubleTypedSpeechPartMatcher(Agent, Verb.toAux(), Noun.toDefault()) to listOf(CaseValue.Ergative),
+            // Must stay
+            TypedSpeechPartMatcher(Agent, Verb.toAux()) to listOf(CaseValue.Ergative),
+            GovernedTypedSpeechPartMatcher(Agent, Noun.toDefault()) to listOf(CaseValue.Ergative),
+            // The default rule
+            AllMatcher(Agent) to listOf(CaseValue.Nominative),
+        )
+
+        collapseSyntaxRelationSolver(syntaxRelationMatchers)
+
+        assertEquals(
+            mutableListOf(
+                TypedSpeechPartMatcher(Agent, Verb.toAux()) to listOf(CaseValue.Ergative),
+                GovernedTypedSpeechPartMatcher(Agent, Noun.toDefault()) to listOf(CaseValue.Ergative),
+                AllMatcher(Agent) to listOf(CaseValue.Nominative),
+            ),
+            syntaxRelationMatchers
+        )
+    }
 }

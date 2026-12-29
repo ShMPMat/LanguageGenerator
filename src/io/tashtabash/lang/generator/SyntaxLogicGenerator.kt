@@ -543,6 +543,19 @@ fun collapseSyntaxRelationSolver(
     solver: MutableList<Pair<SyntaxRelationMatcher, CategoryValues>>,
     relations: List<SyntaxRelation> = solver.mapNotNull { it.first.targetSyntaxRelation }.distinct(),
 ) {
+    // Remove duplicates
+    var i = 0
+    while (i < solver.size - 1) {
+        val (matcher, values) = solver[i]
+        val isDuplicate = (i + 1 until solver.size)
+            .any { j -> solver[j].first.isWider(matcher) && solver[j].second == values }
+
+        if (isDuplicate)
+            solver.removeAt(i)
+        else i++
+    }
+
+    // Unite rules
     for (relation in relations) {
         val generalMatcher = AllMatcher(relation)
         val relevantEntries = solver.filter {
