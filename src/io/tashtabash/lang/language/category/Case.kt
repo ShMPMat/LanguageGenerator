@@ -161,8 +161,8 @@ enum class NonCoreCasePresence(override val probability: Double, val possibiliti
 enum class CoreCasePresence(override val probability: Double, val possibilities: List<CaseValue>) : SampleSpaceObject {
     None(145.0, listOf()),
     NA(145.0, listOf(Nominative, Accusative)),
-    NAEA(145.0, listOf(Nominative, Accusative, Ergative, Absolutive)),
-    NAE(145.0, listOf(Nominative, Accusative, Ergative)),
+    NAEA(140.0, listOf(Nominative, Accusative, Ergative, Absolutive)),
+    NAE(140.0, listOf(Nominative, Accusative, Ergative)),
     AE(5.0, listOf(Ergative, Absolutive)),
 }
 
