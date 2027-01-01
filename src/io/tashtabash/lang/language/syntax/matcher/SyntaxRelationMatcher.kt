@@ -26,6 +26,9 @@ object UniversalMatcher : SyntaxRelationMatcher {
 
     override fun isWider(other: SyntaxRelationMatcher): Boolean =
         true
+
+    override fun toString() =
+        "All cases"
 }
 
 data class AllMatcher(override val targetSyntaxRelation: SyntaxRelation): SyntaxRelationMatcher {
