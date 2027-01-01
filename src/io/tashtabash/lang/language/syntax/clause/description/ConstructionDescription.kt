@@ -17,6 +17,6 @@ class CopulaDescription(val subject: NominalDescription, val complement: Nominal
 
         return language.changeParadigm.syntaxParadigm.copula.copula
             .randomUnwrappedElement()
-            .apply(subjectClause, complementClause, language, context)
+            .apply(CopulaPayload(subjectClause, complementClause), language, context)
     }
 }

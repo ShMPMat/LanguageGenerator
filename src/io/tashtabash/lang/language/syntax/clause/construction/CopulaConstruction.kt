@@ -17,17 +17,14 @@ import io.tashtabash.lang.language.syntax.clause.realization.VerbClause
 import io.tashtabash.lang.language.syntax.context.ContextValue
 import io.tashtabash.lang.language.syntax.context.DescriptionContext
 
+abstract class ApplicableConstruction<E>: Construction {
+    abstract fun apply(payload: E, language: Language, context: DescriptionContext): SyntaxClause
+}
 
-abstract class CopulaConstruction : Construction {
-    abstract fun apply(
-        subject: NominalClause,
-        complement: NominalClause,
-        language: Language,
-        context: DescriptionContext
-    ): SyntaxClause
+data class CopulaPayload(val subject: NominalClause, val complement: NominalClause)
 
 
-
+abstract class CopulaConstruction : ApplicableConstruction<CopulaPayload>() {
     // Declaring it here is a bit flaky, Lexis can have a different idea about the SpeechPart
     abstract val copulaSpeechPart: TypedSpeechPart
 
@@ -35,8 +32,7 @@ abstract class CopulaConstruction : Construction {
 
     object Verb : CopulaConstruction() {
         override fun apply(
-            subject: NominalClause,
-            complement: NominalClause,
+            payload: CopulaPayload,
             language: Language,
             context: DescriptionContext
         ): VerbClause {
@@ -45,7 +41,7 @@ abstract class CopulaConstruction : Construction {
             return VerbClause(
                 verb,
                 language.changeParadigm.syntaxLogic.resolveCopulaForm(language, verb.semanticsCore.speechPart, context),
-                mapOf(Agent to complement, Patient to subject)
+                mapOf(Agent to payload.complement, Patient to payload.subject)
             )
         }
 
@@ -54,39 +50,28 @@ abstract class CopulaConstruction : Construction {
 
     object Particle : CopulaConstruction() {
         override fun apply(
-            subject: NominalClause,
-            complement: NominalClause,
+            payload: CopulaPayload,
             language: Language,
             context: DescriptionContext
         ) =
-
             if (context.type.any { it.first == ContextValue.TypeContext.Negative })
-                ParticleNegCopulaClause(
-                    language.lexis.getFunctionWord(this),
-                    subject,
-                    complement
-                )
+                ParticleNegCopulaClause(language.lexis.getFunctionWord(this), payload)
             else
-                ParticleCopulaClause(
-                    language.lexis.getFunctionWord(this),
-                    subject,
-                    complement
-                )
+                ParticleCopulaClause(language.lexis.getFunctionWord(this), payload)
 
         override val copulaSpeechPart = SpeechPart.Particle.toDefault()
     }
 
     object None : CopulaConstruction() {
         override fun apply(
-            subject: NominalClause,
-            complement: NominalClause,
+            payload: CopulaPayload,
             language: Language,
             context: DescriptionContext
         ) =
             if (context.type.any { it.first == ContextValue.TypeContext.Negative })
-                NullNegCopulaClause(subject, complement)
+                NullNegCopulaClause(payload)
             else
-                NullCopulaClause(subject, complement)
+                NullCopulaClause(payload)
 
         override val copulaSpeechPart = SpeechPart.Noun.toDefault()
     }
