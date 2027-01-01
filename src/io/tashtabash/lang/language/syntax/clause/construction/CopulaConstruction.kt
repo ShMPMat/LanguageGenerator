@@ -9,9 +9,12 @@ import io.tashtabash.lang.language.syntax.SyntaxRelation.Agent
 import io.tashtabash.lang.language.syntax.SyntaxRelation.Patient
 import io.tashtabash.lang.language.syntax.clause.realization.NominalClause
 import io.tashtabash.lang.language.syntax.clause.realization.NullCopulaClause
+import io.tashtabash.lang.language.syntax.clause.realization.NullNegCopulaClause
 import io.tashtabash.lang.language.syntax.clause.realization.ParticleCopulaClause
+import io.tashtabash.lang.language.syntax.clause.realization.ParticleNegCopulaClause
 import io.tashtabash.lang.language.syntax.clause.realization.SyntaxClause
 import io.tashtabash.lang.language.syntax.clause.realization.VerbClause
+import io.tashtabash.lang.language.syntax.context.ContextValue
 import io.tashtabash.lang.language.syntax.context.DescriptionContext
 
 
@@ -22,6 +25,8 @@ abstract class CopulaConstruction : Construction {
         language: Language,
         context: DescriptionContext
     ): SyntaxClause
+
+
 
     // Declaring it here is a bit flaky, Lexis can have a different idea about the SpeechPart
     abstract val copulaSpeechPart: TypedSpeechPart
@@ -53,11 +58,20 @@ abstract class CopulaConstruction : Construction {
             complement: NominalClause,
             language: Language,
             context: DescriptionContext
-        ) = ParticleCopulaClause(
-            language.lexis.getFunctionWord(this),
-            subject,
-            complement
-        )
+        ) =
+
+            if (context.type.any { it.first == ContextValue.TypeContext.Negative })
+                ParticleNegCopulaClause(
+                    language.lexis.getFunctionWord(this),
+                    subject,
+                    complement
+                )
+            else
+                ParticleCopulaClause(
+                    language.lexis.getFunctionWord(this),
+                    subject,
+                    complement
+                )
 
         override val copulaSpeechPart = SpeechPart.Particle.toDefault()
     }
@@ -68,7 +82,11 @@ abstract class CopulaConstruction : Construction {
             complement: NominalClause,
             language: Language,
             context: DescriptionContext
-        ) = NullCopulaClause(subject, complement)
+        ) =
+            if (context.type.any { it.first == ContextValue.TypeContext.Negative })
+                NullNegCopulaClause(subject, complement)
+            else
+                NullCopulaClause(subject, complement)
 
         override val copulaSpeechPart = SpeechPart.Noun.toDefault()
     }

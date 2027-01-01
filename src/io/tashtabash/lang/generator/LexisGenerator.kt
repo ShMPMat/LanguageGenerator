@@ -181,6 +181,11 @@ class LexisGenerator(
                 SemanticsCore("copula_particle", SpeechPart.Particle.toDefault()),
                 CopulaConstruction.Particle
             )
+        if (syntaxParadigm.copula.copula.any { it.value in listOf(CopulaConstruction.None, CopulaConstruction.Particle) })
+            generateFunctionWord(
+                SemanticsCore("negative_copula_particle", SpeechPart.Particle.toDefault()),
+                CopulaConstruction.None
+            )
 
         for ((_, verbConstruction) in syntaxLogic.verbConstructions.rules) {
             if (verbConstruction.name == defaultAuxName)

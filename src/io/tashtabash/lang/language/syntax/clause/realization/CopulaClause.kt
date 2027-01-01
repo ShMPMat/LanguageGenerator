@@ -45,10 +45,24 @@ class ParticleCopulaClause(
         node.setRelationChild(Agent, subj)
         node.setRelationChild(SubjectCompliment, obj)
 
-        subj.arranger = language.changeParadigm.wordOrder.copulaOrder
+        node.arranger = language.changeParadigm.wordOrder.copulaOrder
             .getValue(copulaType)
 
         return node
+    }
+}
+
+class ParticleNegCopulaClause(
+    val copula: Word,
+    val subject: NominalClause,
+    val complement: NominalClause
+) : CopulaClause(CopulaConstruction.Particle) {
+    override fun toNode(language: Language, random: Random): SyntaxNode {
+        val clause = ParticleCopulaClause(copula, subject, complement).toNode(language, random)
+
+        negateSubjectCompliment(language, clause)
+
+        return clause
     }
 }
 
@@ -77,4 +91,19 @@ class NullCopulaClause(val subject: NominalClause, val complement: NominalClause
 
         return subj
     }
+}
+
+class NullNegCopulaClause(val subject: NominalClause, val complement: NominalClause) : CopulaClause(CopulaConstruction.None) {
+    override fun toNode(language: Language, random: Random): SyntaxNode {
+        val clause = NullCopulaClause(subject, complement).toNode(language, random)
+
+        negateSubjectCompliment(language, clause)
+
+        return clause
+    }
+}
+
+private fun negateSubjectCompliment(language: Language, clause: SyntaxNode) {
+    val negParticle = language.lexis.getFunctionWord(CopulaConstruction.None).toNode(CopulaParticle)
+    clause.relations.getValue(SubjectCompliment).setRelationChild(NegativeParticle, negParticle)
 }

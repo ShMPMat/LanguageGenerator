@@ -7,7 +7,7 @@ import io.tashtabash.lang.language.syntax.clause.construction.CopulaConstruction
 data class WordOrder(
     val sovOrder: RandomOrder,
     val copulaOrder: Map<CopulaConstruction, Arranger>,
-    val nominalGroupOrder: NominalGroupOrder
+    val nominalGroupOrder: RelationOrder
 ) {
     override fun toString() = """
         |Verb:

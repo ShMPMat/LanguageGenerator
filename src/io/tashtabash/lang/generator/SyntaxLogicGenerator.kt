@@ -61,6 +61,9 @@ class SyntaxLogicGenerator(
             changeParadigm.getParadigm(PersonalPronoun.toDefault())[inclusivityName],
             verbConstructions = VerbFormResolver(verbConstructionsLayer)
         )
+        // The only Nominal Neg use
+        if (syntaxParadigm.copula.copula.any { it.value in listOf(CopulaConstruction.None, CopulaConstruction.Particle) })
+            additionalSyntaxRelations += SyntaxRelation.NegativeParticle
         val wordOrderGenerator = WordOrderGenerator(additionalSyntaxRelations)
         val wordOrder = wordOrderGenerator.generateWordOrder(syntaxParadigm)
 

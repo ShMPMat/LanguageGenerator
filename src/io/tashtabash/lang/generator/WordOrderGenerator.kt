@@ -16,7 +16,7 @@ import io.tashtabash.random.withProb
 class WordOrderGenerator(val additionalSyntaxRelations: List<SyntaxRelation> = listOf()) {
     internal fun generateWordOrder(syntaxParadigm: SyntaxParadigm): WordOrder {
         val sovOrder = generateSimpleSovOrder()
-        val nominalGroupOrder = NominalGroupOrder.entries.randomElement()
+        val nominalGroupOrder = generateNominalGroupOrder()
         val copulaOrder = generateCopulaOrder(
             syntaxParadigm,
             sovOrder,
@@ -26,10 +26,22 @@ class WordOrderGenerator(val additionalSyntaxRelations: List<SyntaxRelation> = l
         return WordOrder(sovOrder, copulaOrder, nominalGroupOrder)
     }
 
+    private fun generateNominalGroupOrder(): RelationOrder {
+        val result = NominalGroupOrder.entries.randomElement()
+
+        if (NegativeParticle in additionalSyntaxRelations) {// Assume that NegativeParticle can be adnominal
+            val negOrder = listOf(StaticOrder(NegativeParticle, Nominal), StaticOrder(Nominal, NegativeParticle))
+                .randomElement()
+            return NestedOrder(negOrder, result, Nominal)
+        }
+
+        return result
+    }
+
     private fun generateCopulaOrder(
         syntaxParadigm: SyntaxParadigm,
         sovOrder: RandomOrder,
-        nominalGroupOrder: NominalGroupOrder
+        nominalGroupOrder: RelationOrder
     ): Map<CopulaConstruction, Arranger> {
         val result = mutableMapOf<CopulaConstruction, Arranger>()
 
@@ -54,7 +66,7 @@ class WordOrderGenerator(val additionalSyntaxRelations: List<SyntaxRelation> = l
 
     private fun createNoCopulaOrder(
         arranger: RelationArranger,
-        nominalGroupOrder: NominalGroupOrder
+        nominalGroupOrder: RelationOrder
     ) = RelationArranger(
         NestedOrder(
             StaticOrder(

@@ -22,6 +22,7 @@ enum class SyntaxRelation(val shortName: String) {
 
     CopulaParticle("COP"),
     QuestionMarker("Q"),
+    NegativeParticle("NEG"),
 
     Nominal("NOMINAL"),
     Definition("DEFINITION"),
